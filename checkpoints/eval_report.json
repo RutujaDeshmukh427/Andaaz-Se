@@ -1,0 +1,17 @@
+{
+  "train_samples": 120,
+  "val_samples": 48,
+  "best_val_metrics": {
+    "alignment_mae_sec": 0.667924952507019,
+    "naive_anchor_mae_sec": 1.4072374731302262,
+    "alignment_within_1s_acc": 0.825,
+    "naive_within_1s_acc": 0.375,
+    "live_vs_chatter_acc": 1.0,
+    "action_acc": 1.0,
+    "quantity_top1_acc": 1.0,
+    "quantity_top2_acc": 1.0,
+    "volume_mae_ml": 11.102481022902898,
+    "cooking_state_acc": 1.0
+  },
+  "checkpoint": "checkpoints/andaaz_model.pt"
+}

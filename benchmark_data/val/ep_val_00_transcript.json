@@ -1,0 +1,329 @@
+[
+  {
+    "start_s": 2.169,
+    "end_s": 4.15,
+    "text": "Zara sa ek chammach ghee aur daal do",
+    "words": [
+      {
+        "word": "Zara",
+        "start_s": 2.169,
+        "end_s": 2.417
+      },
+      {
+        "word": "sa",
+        "start_s": 2.417,
+        "end_s": 2.664
+      },
+      {
+        "word": "ek",
+        "start_s": 2.664,
+        "end_s": 2.912
+      },
+      {
+        "word": "chammach",
+        "start_s": 2.912,
+        "end_s": 3.16
+      },
+      {
+        "word": "ghee",
+        "start_s": 3.16,
+        "end_s": 3.407
+      },
+      {
+        "word": "aur",
+        "start_s": 3.407,
+        "end_s": 3.655
+      },
+      {
+        "word": "daal",
+        "start_s": 3.655,
+        "end_s": 3.903
+      },
+      {
+        "word": "do",
+        "start_s": 3.903,
+        "end_s": 4.15
+      }
+    ]
+  },
+  {
+    "start_s": 4.921,
+    "end_s": 7.221,
+    "text": "Isko tab tak bhoono jab tak paani sookh ke chamak na aa jaye",
+    "words": [
+      {
+        "word": "Isko",
+        "start_s": 4.921,
+        "end_s": 5.098
+      },
+      {
+        "word": "tab",
+        "start_s": 5.098,
+        "end_s": 5.275
+      },
+      {
+        "word": "tak",
+        "start_s": 5.275,
+        "end_s": 5.452
+      },
+      {
+        "word": "bhoono",
+        "start_s": 5.452,
+        "end_s": 5.629
+      },
+      {
+        "word": "jab",
+        "start_s": 5.629,
+        "end_s": 5.806
+      },
+      {
+        "word": "tak",
+        "start_s": 5.806,
+        "end_s": 5.982
+      },
+      {
+        "word": "paani",
+        "start_s": 5.982,
+        "end_s": 6.159
+      },
+      {
+        "word": "sookh",
+        "start_s": 6.159,
+        "end_s": 6.336
+      },
+      {
+        "word": "ke",
+        "start_s": 6.336,
+        "end_s": 6.513
+      },
+      {
+        "word": "chamak",
+        "start_s": 6.513,
+        "end_s": 6.69
+      },
+      {
+        "word": "na",
+        "start_s": 6.69,
+        "end_s": 6.867
+      },
+      {
+        "word": "aa",
+        "start_s": 6.867,
+        "end_s": 7.044
+      },
+      {
+        "word": "jaye",
+        "start_s": 7.044,
+        "end_s": 7.221
+      }
+    ]
+  },
+  {
+    "start_s": 11.436,
+    "end_s": 13.436,
+    "text": "Kal raat maine badam pehle hi bhigo diya tha",
+    "words": [
+      {
+        "word": "Kal",
+        "start_s": 11.436,
+        "end_s": 11.659
+      },
+      {
+        "word": "raat",
+        "start_s": 11.659,
+        "end_s": 11.881
+      },
+      {
+        "word": "maine",
+        "start_s": 11.881,
+        "end_s": 12.103
+      },
+      {
+        "word": "badam",
+        "start_s": 12.103,
+        "end_s": 12.325
+      },
+      {
+        "word": "pehle",
+        "start_s": 12.325,
+        "end_s": 12.547
+      },
+      {
+        "word": "hi",
+        "start_s": 12.547,
+        "end_s": 12.77
+      },
+      {
+        "word": "bhigo",
+        "start_s": 12.77,
+        "end_s": 12.992
+      },
+      {
+        "word": "diya",
+        "start_s": 12.992,
+        "end_s": 13.214
+      },
+      {
+        "word": "tha",
+        "start_s": 13.214,
+        "end_s": 13.436
+      }
+    ]
+  },
+  {
+    "start_s": 12.272,
+    "end_s": 14.537,
+    "text": "Dekho gajar chamakne lagi ab isme doodh daalenge",
+    "words": [
+      {
+        "word": "Dekho",
+        "start_s": 12.272,
+        "end_s": 12.555
+      },
+      {
+        "word": "gajar",
+        "start_s": 12.555,
+        "end_s": 12.838
+      },
+      {
+        "word": "chamakne",
+        "start_s": 12.838,
+        "end_s": 13.121
+      },
+      {
+        "word": "lagi",
+        "start_s": 13.121,
+        "end_s": 13.405
+      },
+      {
+        "word": "ab",
+        "start_s": 13.405,
+        "end_s": 13.688
+      },
+      {
+        "word": "isme",
+        "start_s": 13.688,
+        "end_s": 13.971
+      },
+      {
+        "word": "doodh",
+        "start_s": 13.971,
+        "end_s": 14.254
+      },
+      {
+        "word": "daalenge",
+        "start_s": 14.254,
+        "end_s": 14.537
+      }
+    ]
+  },
+  {
+    "start_s": 17.767,
+    "end_s": 20.045,
+    "text": "Ab thodi si cheeni ya aadhi katori swaad anusaar daalo",
+    "words": [
+      {
+        "word": "Ab",
+        "start_s": 17.767,
+        "end_s": 17.995
+      },
+      {
+        "word": "thodi",
+        "start_s": 17.995,
+        "end_s": 18.223
+      },
+      {
+        "word": "si",
+        "start_s": 18.223,
+        "end_s": 18.451
+      },
+      {
+        "word": "cheeni",
+        "start_s": 18.451,
+        "end_s": 18.678
+      },
+      {
+        "word": "ya",
+        "start_s": 18.678,
+        "end_s": 18.906
+      },
+      {
+        "word": "aadhi",
+        "start_s": 18.906,
+        "end_s": 19.134
+      },
+      {
+        "word": "katori",
+        "start_s": 19.134,
+        "end_s": 19.361
+      },
+      {
+        "word": "swaad",
+        "start_s": 19.361,
+        "end_s": 19.589
+      },
+      {
+        "word": "anusaar",
+        "start_s": 19.589,
+        "end_s": 19.817
+      },
+      {
+        "word": "daalo",
+        "start_s": 19.817,
+        "end_s": 20.045
+      }
+    ]
+  },
+  {
+    "start_s": 21.787,
+    "end_s": 23.992,
+    "text": "Bas ek chutki elaichi powder upar se daal do",
+    "words": [
+      {
+        "word": "Bas",
+        "start_s": 21.787,
+        "end_s": 22.032
+      },
+      {
+        "word": "ek",
+        "start_s": 22.032,
+        "end_s": 22.277
+      },
+      {
+        "word": "chutki",
+        "start_s": 22.277,
+        "end_s": 22.522
+      },
+      {
+        "word": "elaichi",
+        "start_s": 22.522,
+        "end_s": 22.767
+      },
+      {
+        "word": "powder",
+        "start_s": 22.767,
+        "end_s": 23.012
+      },
+      {
+        "word": "upar",
+        "start_s": 23.012,
+        "end_s": 23.257
+      },
+      {
+        "word": "se",
+        "start_s": 23.257,
+        "end_s": 23.502
+      },
+      {
+        "word": "daal",
+        "start_s": 23.502,
+        "end_s": 23.747
+      },
+      {
+        "word": "do",
+        "start_s": 23.747,
+        "end_s": 23.992
+      }
+    ]
+  }
+]

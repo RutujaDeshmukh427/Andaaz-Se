@@ -1,0 +1,309 @@
+[
+  {
+    "start_s": 4.903,
+    "end_s": 6.761,
+    "text": "Thoda sa ghee andaaze se daal do",
+    "words": [
+      {
+        "word": "Thoda",
+        "start_s": 4.903,
+        "end_s": 5.169
+      },
+      {
+        "word": "sa",
+        "start_s": 5.169,
+        "end_s": 5.434
+      },
+      {
+        "word": "ghee",
+        "start_s": 5.434,
+        "end_s": 5.7
+      },
+      {
+        "word": "andaaze",
+        "start_s": 5.7,
+        "end_s": 5.965
+      },
+      {
+        "word": "se",
+        "start_s": 5.965,
+        "end_s": 6.23
+      },
+      {
+        "word": "daal",
+        "start_s": 6.23,
+        "end_s": 6.496
+      },
+      {
+        "word": "do",
+        "start_s": 6.496,
+        "end_s": 6.761
+      }
+    ]
+  },
+  {
+    "start_s": 10.132,
+    "end_s": 12.058,
+    "text": "Isme gajar bhar ke daal ke achhe se chalao",
+    "words": [
+      {
+        "word": "Isme",
+        "start_s": 10.132,
+        "end_s": 10.346
+      },
+      {
+        "word": "gajar",
+        "start_s": 10.346,
+        "end_s": 10.56
+      },
+      {
+        "word": "bhar",
+        "start_s": 10.56,
+        "end_s": 10.774
+      },
+      {
+        "word": "ke",
+        "start_s": 10.774,
+        "end_s": 10.988
+      },
+      {
+        "word": "daal",
+        "start_s": 10.988,
+        "end_s": 11.202
+      },
+      {
+        "word": "ke",
+        "start_s": 11.202,
+        "end_s": 11.416
+      },
+      {
+        "word": "achhe",
+        "start_s": 11.416,
+        "end_s": 11.63
+      },
+      {
+        "word": "se",
+        "start_s": 11.63,
+        "end_s": 11.844
+      },
+      {
+        "word": "chalao",
+        "start_s": 11.844,
+        "end_s": 12.058
+      }
+    ]
+  },
+  {
+    "start_s": 10.818,
+    "end_s": 12.818,
+    "text": "Kal raat maine badam pehle hi bhigo diya tha",
+    "words": [
+      {
+        "word": "Kal",
+        "start_s": 10.818,
+        "end_s": 11.04
+      },
+      {
+        "word": "raat",
+        "start_s": 11.04,
+        "end_s": 11.262
+      },
+      {
+        "word": "maine",
+        "start_s": 11.262,
+        "end_s": 11.484
+      },
+      {
+        "word": "badam",
+        "start_s": 11.484,
+        "end_s": 11.707
+      },
+      {
+        "word": "pehle",
+        "start_s": 11.707,
+        "end_s": 11.929
+      },
+      {
+        "word": "hi",
+        "start_s": 11.929,
+        "end_s": 12.151
+      },
+      {
+        "word": "bhigo",
+        "start_s": 12.151,
+        "end_s": 12.373
+      },
+      {
+        "word": "diya",
+        "start_s": 12.373,
+        "end_s": 12.595
+      },
+      {
+        "word": "tha",
+        "start_s": 12.595,
+        "end_s": 12.818
+      }
+    ]
+  },
+  {
+    "start_s": 11.833,
+    "end_s": 13.774,
+    "text": "Dekho gajar chamakne lagi ab isme doodh daalenge",
+    "words": [
+      {
+        "word": "Dekho",
+        "start_s": 11.833,
+        "end_s": 12.076
+      },
+      {
+        "word": "gajar",
+        "start_s": 12.076,
+        "end_s": 12.319
+      },
+      {
+        "word": "chamakne",
+        "start_s": 12.319,
+        "end_s": 12.561
+      },
+      {
+        "word": "lagi",
+        "start_s": 12.561,
+        "end_s": 12.804
+      },
+      {
+        "word": "ab",
+        "start_s": 12.804,
+        "end_s": 13.046
+      },
+      {
+        "word": "isme",
+        "start_s": 13.046,
+        "end_s": 13.289
+      },
+      {
+        "word": "doodh",
+        "start_s": 13.289,
+        "end_s": 13.531
+      },
+      {
+        "word": "daalenge",
+        "start_s": 13.531,
+        "end_s": 13.774
+      }
+    ]
+  },
+  {
+    "start_s": 16.808,
+    "end_s": 19.084,
+    "text": "Ab thodi si cheeni ya aadhi katori swaad anusaar daalo",
+    "words": [
+      {
+        "word": "Ab",
+        "start_s": 16.808,
+        "end_s": 17.035
+      },
+      {
+        "word": "thodi",
+        "start_s": 17.035,
+        "end_s": 17.263
+      },
+      {
+        "word": "si",
+        "start_s": 17.263,
+        "end_s": 17.49
+      },
+      {
+        "word": "cheeni",
+        "start_s": 17.49,
+        "end_s": 17.718
+      },
+      {
+        "word": "ya",
+        "start_s": 17.718,
+        "end_s": 17.946
+      },
+      {
+        "word": "aadhi",
+        "start_s": 17.946,
+        "end_s": 18.173
+      },
+      {
+        "word": "katori",
+        "start_s": 18.173,
+        "end_s": 18.401
+      },
+      {
+        "word": "swaad",
+        "start_s": 18.401,
+        "end_s": 18.629
+      },
+      {
+        "word": "anusaar",
+        "start_s": 18.629,
+        "end_s": 18.856
+      },
+      {
+        "word": "daalo",
+        "start_s": 18.856,
+        "end_s": 19.084
+      }
+    ]
+  },
+  {
+    "start_s": 22.32,
+    "end_s": 24.516,
+    "text": "Thoda sa kaju badam mutthi bhar upar daal ke milao",
+    "words": [
+      {
+        "word": "Thoda",
+        "start_s": 22.32,
+        "end_s": 22.54
+      },
+      {
+        "word": "sa",
+        "start_s": 22.54,
+        "end_s": 22.76
+      },
+      {
+        "word": "kaju",
+        "start_s": 22.76,
+        "end_s": 22.979
+      },
+      {
+        "word": "badam",
+        "start_s": 22.979,
+        "end_s": 23.199
+      },
+      {
+        "word": "mutthi",
+        "start_s": 23.199,
+        "end_s": 23.418
+      },
+      {
+        "word": "bhar",
+        "start_s": 23.418,
+        "end_s": 23.638
+      },
+      {
+        "word": "upar",
+        "start_s": 23.638,
+        "end_s": 23.858
+      },
+      {
+        "word": "daal",
+        "start_s": 23.858,
+        "end_s": 24.077
+      },
+      {
+        "word": "ke",
+        "start_s": 24.077,
+        "end_s": 24.297
+      },
+      {
+        "word": "milao",
+        "start_s": 24.297,
+        "end_s": 24.516
+      }
+    ]
+  }
+]

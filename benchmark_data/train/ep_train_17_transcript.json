@@ -1,0 +1,324 @@
+[
+  {
+    "start_s": 0.247,
+    "end_s": 1.891,
+    "text": "Ab kadhai mein thoda sa desi ghee daal do",
+    "words": [
+      {
+        "word": "Ab",
+        "start_s": 0.247,
+        "end_s": 0.43
+      },
+      {
+        "word": "kadhai",
+        "start_s": 0.43,
+        "end_s": 0.612
+      },
+      {
+        "word": "mein",
+        "start_s": 0.612,
+        "end_s": 0.795
+      },
+      {
+        "word": "thoda",
+        "start_s": 0.795,
+        "end_s": 0.978
+      },
+      {
+        "word": "sa",
+        "start_s": 0.978,
+        "end_s": 1.16
+      },
+      {
+        "word": "desi",
+        "start_s": 1.16,
+        "end_s": 1.343
+      },
+      {
+        "word": "ghee",
+        "start_s": 1.343,
+        "end_s": 1.526
+      },
+      {
+        "word": "daal",
+        "start_s": 1.526,
+        "end_s": 1.709
+      },
+      {
+        "word": "do",
+        "start_s": 1.709,
+        "end_s": 1.891
+      }
+    ]
+  },
+  {
+    "start_s": 8.999,
+    "end_s": 10.883,
+    "text": "Isme gajar bhar ke daal ke achhe se chalao",
+    "words": [
+      {
+        "word": "Isme",
+        "start_s": 8.999,
+        "end_s": 9.208
+      },
+      {
+        "word": "gajar",
+        "start_s": 9.208,
+        "end_s": 9.418
+      },
+      {
+        "word": "bhar",
+        "start_s": 9.418,
+        "end_s": 9.627
+      },
+      {
+        "word": "ke",
+        "start_s": 9.627,
+        "end_s": 9.836
+      },
+      {
+        "word": "daal",
+        "start_s": 9.836,
+        "end_s": 10.046
+      },
+      {
+        "word": "ke",
+        "start_s": 10.046,
+        "end_s": 10.255
+      },
+      {
+        "word": "achhe",
+        "start_s": 10.255,
+        "end_s": 10.464
+      },
+      {
+        "word": "se",
+        "start_s": 10.464,
+        "end_s": 10.674
+      },
+      {
+        "word": "chalao",
+        "start_s": 10.674,
+        "end_s": 10.883
+      }
+    ]
+  },
+  {
+    "start_s": 10.926,
+    "end_s": 12.926,
+    "text": "Pehle maine subah hi gajar achhe se ghis liya tha",
+    "words": [
+      {
+        "word": "Pehle",
+        "start_s": 10.926,
+        "end_s": 11.126
+      },
+      {
+        "word": "maine",
+        "start_s": 11.126,
+        "end_s": 11.326
+      },
+      {
+        "word": "subah",
+        "start_s": 11.326,
+        "end_s": 11.526
+      },
+      {
+        "word": "hi",
+        "start_s": 11.526,
+        "end_s": 11.726
+      },
+      {
+        "word": "gajar",
+        "start_s": 11.726,
+        "end_s": 11.926
+      },
+      {
+        "word": "achhe",
+        "start_s": 11.926,
+        "end_s": 12.126
+      },
+      {
+        "word": "se",
+        "start_s": 12.126,
+        "end_s": 12.326
+      },
+      {
+        "word": "ghis",
+        "start_s": 12.326,
+        "end_s": 12.526
+      },
+      {
+        "word": "liya",
+        "start_s": 12.526,
+        "end_s": 12.726
+      },
+      {
+        "word": "tha",
+        "start_s": 12.726,
+        "end_s": 12.926
+      }
+    ]
+  },
+  {
+    "start_s": 15.21,
+    "end_s": 16.803,
+    "text": "Dekho gajar chamakne lagi ab isme doodh daalenge",
+    "words": [
+      {
+        "word": "Dekho",
+        "start_s": 15.21,
+        "end_s": 15.409
+      },
+      {
+        "word": "gajar",
+        "start_s": 15.409,
+        "end_s": 15.608
+      },
+      {
+        "word": "chamakne",
+        "start_s": 15.608,
+        "end_s": 15.807
+      },
+      {
+        "word": "lagi",
+        "start_s": 15.807,
+        "end_s": 16.006
+      },
+      {
+        "word": "ab",
+        "start_s": 16.006,
+        "end_s": 16.206
+      },
+      {
+        "word": "isme",
+        "start_s": 16.206,
+        "end_s": 16.405
+      },
+      {
+        "word": "doodh",
+        "start_s": 16.405,
+        "end_s": 16.604
+      },
+      {
+        "word": "daalenge",
+        "start_s": 16.604,
+        "end_s": 16.803
+      }
+    ]
+  },
+  {
+    "start_s": 16.418,
+    "end_s": 18.09,
+    "text": "Ab thodi si cheeni ya aadhi katori swaad anusaar daalo",
+    "words": [
+      {
+        "word": "Ab",
+        "start_s": 16.418,
+        "end_s": 16.585
+      },
+      {
+        "word": "thodi",
+        "start_s": 16.585,
+        "end_s": 16.753
+      },
+      {
+        "word": "si",
+        "start_s": 16.753,
+        "end_s": 16.92
+      },
+      {
+        "word": "cheeni",
+        "start_s": 16.92,
+        "end_s": 17.087
+      },
+      {
+        "word": "ya",
+        "start_s": 17.087,
+        "end_s": 17.254
+      },
+      {
+        "word": "aadhi",
+        "start_s": 17.254,
+        "end_s": 17.421
+      },
+      {
+        "word": "katori",
+        "start_s": 17.421,
+        "end_s": 17.589
+      },
+      {
+        "word": "swaad",
+        "start_s": 17.589,
+        "end_s": 17.756
+      },
+      {
+        "word": "anusaar",
+        "start_s": 17.756,
+        "end_s": 17.923
+      },
+      {
+        "word": "daalo",
+        "start_s": 17.923,
+        "end_s": 18.09
+      }
+    ]
+  },
+  {
+    "start_s": 25.328,
+    "end_s": 27.041,
+    "text": "Thoda sa kaju badam mutthi bhar upar daal ke milao",
+    "words": [
+      {
+        "word": "Thoda",
+        "start_s": 25.328,
+        "end_s": 25.499
+      },
+      {
+        "word": "sa",
+        "start_s": 25.499,
+        "end_s": 25.671
+      },
+      {
+        "word": "kaju",
+        "start_s": 25.671,
+        "end_s": 25.842
+      },
+      {
+        "word": "badam",
+        "start_s": 25.842,
+        "end_s": 26.013
+      },
+      {
+        "word": "mutthi",
+        "start_s": 26.013,
+        "end_s": 26.184
+      },
+      {
+        "word": "bhar",
+        "start_s": 26.184,
+        "end_s": 26.356
+      },
+      {
+        "word": "upar",
+        "start_s": 26.356,
+        "end_s": 26.527
+      },
+      {
+        "word": "daal",
+        "start_s": 26.527,
+        "end_s": 26.698
+      },
+      {
+        "word": "ke",
+        "start_s": 26.698,
+        "end_s": 26.87
+      },
+      {
+        "word": "milao",
+        "start_s": 26.87,
+        "end_s": 27.041
+      }
+    ]
+  }
+]

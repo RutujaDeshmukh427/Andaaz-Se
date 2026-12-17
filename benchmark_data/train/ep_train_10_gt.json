@@ -1,0 +1,151 @@
+{
+  "episode_id": "ep_train_10",
+  "video_path": "benchmark_data/train/ep_train_10.mp4",
+  "transcript_path": "benchmark_data/train/ep_train_10_transcript.json",
+  "duration_s": 32.0,
+  "state_schedule": [
+    {
+      "start_s": 0.0,
+      "end_s": 5.5,
+      "state": "raw_prep",
+      "state_idx": 0
+    },
+    {
+      "start_s": 5.5,
+      "end_s": 11.5,
+      "state": "moisture_release",
+      "state_idx": 1
+    },
+    {
+      "start_s": 11.5,
+      "end_s": 16.5,
+      "state": "ready_for_milk_glossy",
+      "state_idx": 2
+    },
+    {
+      "start_s": 16.5,
+      "end_s": 22.5,
+      "state": "milk_simmering",
+      "state_idx": 3
+    },
+    {
+      "start_s": 22.5,
+      "end_s": 27.5,
+      "state": "thickening_khoya",
+      "state_idx": 4
+    },
+    {
+      "start_s": 27.5,
+      "end_s": 32.0,
+      "state": "ghee_separation_done",
+      "state_idx": 5
+    }
+  ],
+  "events": [
+    {
+      "action_type": "spoon_scoop",
+      "action_idx": 2,
+      "ingredient": "ghee",
+      "quantity_bucket": 2,
+      "volume_ml": 15.17,
+      "action_start_s": 2.28,
+      "action_end_s": 3.389,
+      "action_mid_s": 2.835,
+      "speech_text": "Thoda sa ghee andaaze se daal do",
+      "speech_start_s": 4.903,
+      "speech_end_s": 6.761,
+      "is_live": true,
+      "is_silent": false
+    },
+    {
+      "action_type": "dry_dump",
+      "action_idx": 4,
+      "ingredient": "carrots",
+      "quantity_bucket": 4,
+      "volume_ml": 149.37,
+      "action_start_s": 7.914,
+      "action_end_s": 9.356,
+      "action_mid_s": 8.635,
+      "speech_text": "Isme gajar bhar ke daal ke achhe se chalao",
+      "speech_start_s": 10.132,
+      "speech_end_s": 12.058,
+      "is_live": true,
+      "is_silent": false
+    },
+    {
+      "action_type": "liquid_pour",
+      "action_idx": 3,
+      "ingredient": "milk",
+      "quantity_bucket": 4,
+      "volume_ml": 162.72,
+      "action_start_s": 14.272,
+      "action_end_s": 15.483,
+      "action_mid_s": 14.878,
+      "speech_text": "Dekho gajar chamakne lagi ab isme doodh daalenge",
+      "speech_start_s": 11.833,
+      "speech_end_s": 13.774,
+      "is_live": true,
+      "is_silent": false
+    },
+    {
+      "action_type": "spoon_scoop",
+      "action_idx": 2,
+      "ingredient": "sugar",
+      "quantity_bucket": 3,
+      "volume_ml": 67.36,
+      "action_start_s": 16.816,
+      "action_end_s": 18.987,
+      "action_mid_s": 17.902,
+      "speech_text": "Ab thodi si cheeni ya aadhi katori swaad anusaar daalo",
+      "speech_start_s": 16.808,
+      "speech_end_s": 19.084,
+      "is_live": true,
+      "is_silent": false
+    },
+    {
+      "action_type": "dry_dump",
+      "action_idx": 4,
+      "ingredient": "nuts",
+      "quantity_bucket": 2,
+      "volume_ml": 21.02,
+      "action_start_s": 24.072,
+      "action_end_s": 26.259,
+      "action_mid_s": 25.165,
+      "speech_text": "Thoda sa kaju badam mutthi bhar upar daal ke milao",
+      "speech_start_s": 22.32,
+      "speech_end_s": 24.516,
+      "is_live": true,
+      "is_silent": false
+    },
+    {
+      "action_type": "none",
+      "action_idx": 0,
+      "ingredient": "carrots",
+      "quantity_bucket": -1,
+      "volume_ml": 0.0,
+      "action_start_s": 10.818,
+      "action_end_s": 10.818,
+      "action_mid_s": 10.818,
+      "speech_text": "Kal raat maine badam pehle hi bhigo diya tha",
+      "speech_start_s": 10.818,
+      "speech_end_s": 12.818,
+      "is_live": false,
+      "is_silent": false
+    },
+    {
+      "action_type": "pinch_sprinkle",
+      "action_idx": 1,
+      "ingredient": "cardamom",
+      "quantity_bucket": 0,
+      "volume_ml": 1.0,
+      "action_start_s": 29.2,
+      "action_end_s": 30.5,
+      "action_mid_s": 29.85,
+      "speech_text": "",
+      "speech_start_s": 29.2,
+      "speech_end_s": 29.2,
+      "is_live": true,
+      "is_silent": true
+    }
+  ]
+}

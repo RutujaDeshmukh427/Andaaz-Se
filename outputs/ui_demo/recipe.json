@@ -1,0 +1,239 @@
+{
+  "title": "Dadi's Gajar Ka Halwa (Andaaz Se Calibrated)",
+  "video_path": "benchmark_data/val/ep_val_00.mp4",
+  "duration_s": 32.0,
+  "ingredients": [
+    {
+      "ingredient": "ghee",
+      "dadi_phrase": "ek chammach",
+      "calibrated_measure": "1/2 - 1 tsp",
+      "approx_ml": 11.4,
+      "ml_range": [
+        8.3,
+        15.7
+      ],
+      "aligned_peak_s": 2.0,
+      "evidence_clip_path": "outputs/ui_demo/assets/step_01_evidence.mp4"
+    },
+    {
+      "ingredient": "milk",
+      "dadi_phrase": "doodh daal",
+      "calibrated_measure": "1/2 - 1 cup",
+      "approx_ml": 198.6,
+      "ml_range": [
+        140.0,
+        281.6
+      ],
+      "aligned_peak_s": 14.0,
+      "evidence_clip_path": "outputs/ui_demo/assets/step_03_evidence.mp4"
+    },
+    {
+      "ingredient": "sugar",
+      "dadi_phrase": "swaad anusaar",
+      "calibrated_measure": "1/4 - 1/3 cup",
+      "approx_ml": 101.7,
+      "ml_range": [
+        75.5,
+        137.1
+      ],
+      "aligned_peak_s": 18.5,
+      "evidence_clip_path": "outputs/ui_demo/assets/step_04_evidence.mp4"
+    },
+    {
+      "ingredient": "cardamom",
+      "dadi_phrase": "ek chutki",
+      "calibrated_measure": "1/8 - 1/4 tsp",
+      "approx_ml": 1.2,
+      "ml_range": [
+        1.0,
+        1.4
+      ],
+      "aligned_peak_s": 24.0,
+      "evidence_clip_path": "outputs/ui_demo/assets/step_05_evidence.mp4"
+    },
+    {
+      "ingredient": "unspoken_addition",
+      "dadi_phrase": "[visual_motion_spike]",
+      "calibrated_measure": "1/8 - 1/4 tsp",
+      "approx_ml": 4.6,
+      "ml_range": [
+        3.4,
+        6.2
+      ],
+      "aligned_peak_s": 28.25,
+      "evidence_clip_path": null
+    }
+  ],
+  "steps": [
+    {
+      "step_number": 1,
+      "source": "spoken_cue",
+      "ingredient": "ghee",
+      "action_type": "spoon_scoop",
+      "spoken_quote": "Zara sa ek chammach ghee aur daal do",
+      "trigger_phrase": "ek chammach",
+      "speech_time_s": 2.91,
+      "aligned_start_s": 0.9,
+      "aligned_end_s": 3.1,
+      "aligned_peak_s": 2.0,
+      "temporal_shift_s": -0.91,
+      "alignment_confidence": 0.23,
+      "quantity_bucket": "small_spoon",
+      "calibrated_measure": "1/2 - 1 tsp",
+      "approx_ml": 11.4,
+      "ml_range": [
+        8.3,
+        15.7
+      ],
+      "cooking_state": "raw_prep",
+      "sensory_cue": "Freshly grated or newly added; bright matte color, raw volume still high.",
+      "keyframe_path": "outputs/ui_demo/assets/step_01_keyframe.png",
+      "evidence_clip_path": "outputs/ui_demo/assets/step_01_evidence.mp4"
+    },
+    {
+      "step_number": 2,
+      "source": "spoken_cue",
+      "ingredient": "unknown",
+      "action_type": "stir_saute",
+      "spoken_quote": "Isko tab tak bhoono jab tak paani sookh ke chamak na aa jaye",
+      "trigger_phrase": "paani sookh",
+      "speech_time_s": 6.16,
+      "aligned_start_s": 6.4,
+      "aligned_end_s": 8.6,
+      "aligned_peak_s": 7.5,
+      "temporal_shift_s": 1.34,
+      "alignment_confidence": 0.353,
+      "quantity_bucket": null,
+      "calibrated_measure": null,
+      "approx_ml": null,
+      "ml_range": null,
+      "cooking_state": "moisture_release",
+      "sensory_cue": "Releasing water; surface looks wet/steamy with pooled moisture at pan base.",
+      "keyframe_path": "outputs/ui_demo/assets/step_02_keyframe.png",
+      "evidence_clip_path": "outputs/ui_demo/assets/step_02_evidence.mp4"
+    },
+    {
+      "step_number": 3,
+      "source": "spoken_cue",
+      "ingredient": "milk",
+      "action_type": "liquid_pour",
+      "spoken_quote": "Dekho gajar chamakne lagi ab isme doodh daalenge",
+      "trigger_phrase": "doodh daal",
+      "speech_time_s": 14.11,
+      "aligned_start_s": 12.9,
+      "aligned_end_s": 15.1,
+      "aligned_peak_s": 14.0,
+      "temporal_shift_s": -0.11,
+      "alignment_confidence": 0.215,
+      "quantity_bucket": "half_plus_cup",
+      "calibrated_measure": "1/2 - 1 cup",
+      "approx_ml": 198.6,
+      "ml_range": [
+        140.0,
+        281.6
+      ],
+      "cooking_state": "ready_for_milk_glossy",
+      "sensory_cue": "KEY CHECKPOINT: Water evaporated, volume shrunk ~35%, deep glossy sheen from ghee before milk goes in.",
+      "keyframe_path": "outputs/ui_demo/assets/step_03_keyframe.png",
+      "evidence_clip_path": "outputs/ui_demo/assets/step_03_evidence.mp4"
+    },
+    {
+      "step_number": 4,
+      "source": "spoken_cue",
+      "ingredient": "sugar",
+      "action_type": "spoon_scoop",
+      "spoken_quote": "Ab thodi si cheeni ya aadhi katori swaad anusaar daalo",
+      "trigger_phrase": "swaad anusaar",
+      "speech_time_s": 19.59,
+      "aligned_start_s": 17.4,
+      "aligned_end_s": 19.6,
+      "aligned_peak_s": 18.5,
+      "temporal_shift_s": -1.09,
+      "alignment_confidence": 0.335,
+      "quantity_bucket": "quarter_cup",
+      "calibrated_measure": "1/4 - 1/3 cup",
+      "approx_ml": 101.7,
+      "ml_range": [
+        75.5,
+        137.1
+      ],
+      "cooking_state": "milk_simmering",
+      "sensory_cue": "Liquid bubbling steadily around edges; carrots softening and absorbing milk.",
+      "keyframe_path": "outputs/ui_demo/assets/step_04_keyframe.png",
+      "evidence_clip_path": "outputs/ui_demo/assets/step_04_evidence.mp4"
+    },
+    {
+      "step_number": 5,
+      "source": "spoken_cue",
+      "ingredient": "cardamom",
+      "action_type": "pinch_sprinkle",
+      "spoken_quote": "Bas ek chutki elaichi powder upar se daal do",
+      "trigger_phrase": "ek chutki",
+      "speech_time_s": 22.28,
+      "aligned_start_s": 22.9,
+      "aligned_end_s": 25.1,
+      "aligned_peak_s": 24.0,
+      "temporal_shift_s": 1.72,
+      "alignment_confidence": 0.292,
+      "quantity_bucket": "pinch",
+      "calibrated_measure": "1/8 - 1/4 tsp",
+      "approx_ml": 1.2,
+      "ml_range": [
+        1.0,
+        1.4
+      ],
+      "cooking_state": "thickening_khoya",
+      "sensory_cue": "Milk reduced into granular solids clinging to carrots; spatula leaves a brief trail.",
+      "keyframe_path": "outputs/ui_demo/assets/step_05_keyframe.png",
+      "evidence_clip_path": "outputs/ui_demo/assets/step_05_evidence.mp4"
+    },
+    {
+      "step_number": 6,
+      "source": "silent_visual_action",
+      "ingredient": "unspoken_addition",
+      "action_type": "pinch_sprinkle",
+      "spoken_quote": "(Silent action detected visually \u2014 Dadi did not narrate this step)",
+      "trigger_phrase": "[visual_motion_spike]",
+      "speech_time_s": 28.25,
+      "aligned_start_s": 27.0,
+      "aligned_end_s": 29.5,
+      "aligned_peak_s": 28.25,
+      "temporal_shift_s": 0.0,
+      "alignment_confidence": 0.75,
+      "quantity_bucket": "pinch",
+      "calibrated_measure": "1/8 - 1/4 tsp",
+      "approx_ml": 4.6,
+      "ml_range": [
+        3.4,
+        6.2
+      ],
+      "cooking_state": "thickening_khoya",
+      "sensory_cue": "Milk reduced into granular solids clinging to carrots; spatula leaves a brief trail.",
+      "keyframe_path": "outputs/ui_demo/assets/silent_06_keyframe.png",
+      "evidence_clip_path": null
+    }
+  ],
+  "sensory_checkpoints": [
+    {
+      "state": "ready_for_milk_glossy",
+      "timestamp_s": 12.5,
+      "confidence": 0.998,
+      "visual_guide": "KEY CHECKPOINT: Water evaporated, volume shrunk ~35%, deep glossy sheen from ghee before milk goes in.",
+      "keyframe_path": "outputs/ui_demo/assets/checkpoint_ready_for_milk_glossy.png"
+    },
+    {
+      "state": "thickening_khoya",
+      "timestamp_s": 23.0,
+      "confidence": 0.991,
+      "visual_guide": "Milk reduced into granular solids clinging to carrots; spatula leaves a brief trail.",
+      "keyframe_path": "outputs/ui_demo/assets/checkpoint_thickening_khoya.png"
+    }
+  ],
+  "filtered_retrospective_notes": [
+    {
+      "time_s": 12.44,
+      "text": "Kal raat maine badam pehle hi bhigo diya tha",
+      "reason": "Filtered retrospective/prep commentary (not aligned to current pan frame)."
+    }
+  ]
+}

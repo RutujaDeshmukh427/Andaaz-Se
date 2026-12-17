@@ -1,0 +1,23 @@
+[project]
+name = "andaaz-se"
+version = "0.1.0"
+description = "Multimodal speech-to-action alignment, vague quantity calibration, and sensory state detection for heirloom cooking videos."
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2.0",
+    "numpy>=1.26.0",
+    "opencv-python-headless>=4.9.0",
+    "pydantic>=2.6.0",
+    "scikit-learn>=1.4.0",
+    "scipy>=1.12.0",
+]
+
+[project.optional-dependencies]
+asr = ["faster-whisper>=1.0.0"]
+aws = ["boto3>=1.34.0"]
+ui = ["streamlit>=1.33.0", "fastapi>=0.110.0", "uvicorn>=0.27.0"]
+dev = ["pytest>=8.0.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
