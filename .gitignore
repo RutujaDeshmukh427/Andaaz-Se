@@ -16,3 +16,13 @@ htmlcov/
 
 # Temporary UI upload runs
 outputs/upload_*/
+
+# Local environments & Node/Next.js artifacts
+.env
+backend/.venv/
+web/.env.local
+web/node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+

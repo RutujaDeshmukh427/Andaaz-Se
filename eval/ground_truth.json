@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "source_video": "benchmark_data/val/ep_val_00.mp4",
+    "notes": "Sample ground truth initialized from benchmark_data/val/ep_val_00_gt.json (ml converted via density). Replace with pre-weighed bowl measurements (in grams) from your live demo cook."
+  },
+  "step_1": {
+    "ingredient": "ghee",
+    "actual_g": 4.1
+  },
+  "step_3": {
+    "ingredient": "milk",
+    "actual_g": 214.6
+  },
+  "step_4": {
+    "ingredient": "sugar",
+    "actual_g": 51.0
+  },
+  "step_5": {
+    "ingredient": "cardamom",
+    "actual_g": 0.5
+  }
+}

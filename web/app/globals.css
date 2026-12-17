@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+:root {
+  --bg-parchment: #fbf8f3;
+  --bg-card: #ffffff;
+  --bg-tint: #f5efe6;
+  --ink-primary: #1c1917;
+  --ink-muted: #57534e;
+  --border-warm: #e5dccf;
+  --accent-terracotta: #b45309;
+  --accent-saffron: #c2410c;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--bg-parchment);
+  color: var(--ink-primary);
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+}
+
+/* High-contrast keyboard focus ring */
+:where(a:any-link, button, summary, input, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent-saffron);
+  outline-offset: 2px;
+}
+
+/* Native <progress> custom styling (separate vendor pseudo-elements per spec) */
+progress.andaaz-progress {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  inline-size: 100%;
+  block-size: 0.65rem;
+  border-radius: 9999px;
+  background: #e7dfd3;
+  container-type: inline-size;
+  --progress-indeterminate-size: 30%;
+  --progress-indeterminate-duration: 1.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.andaaz-progress {
+    --progress-indeterminate-duration: 10s;
+  }
+}
+
+progress.andaaz-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.andaaz-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #c2410c, #d97706);
+  border-radius: 9999px;
+  transition: inline-size 0.3s ease;
+}
+
+progress.andaaz-progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #c2410c, #d97706);
+  border-radius: 9999px;
+  transition: inline-size 0.3s ease;
+}
+
+progress.andaaz-progress:indeterminate::-webkit-progress-value {
+  animation: andaaz-progress-indeterminate var(--progress-indeterminate-duration) infinite linear;
+}
+
+progress.andaaz-progress:indeterminate::-moz-progress-bar {
+  animation: andaaz-progress-indeterminate var(--progress-indeterminate-duration) infinite linear;
+}
+
+@keyframes andaaz-progress-indeterminate {
+  from,
+  to {
+    inline-size: var(--progress-indeterminate-size);
+    margin-right: auto;
+  }
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100cqi;
+  }
+}
+
+/* Native <details> disclosure marker & smooth height transition */
+details.andaaz-disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+details.andaaz-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.andaaz-disclosure > summary .disclosure-chevron {
+  transition: rotate 0.2s ease;
+  rotate: -90deg;
+}
+
+details.andaaz-disclosure[open] > summary .disclosure-chevron {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details.andaaz-disclosure > summary .disclosure-chevron {
+    transition: none;
+  }
+}
+
+/* Responsive container-query table for EvalTable */
+.eval-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.eval-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.eval-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+@container (width < 600px) {
+  .eval-table,
+  .eval-table thead,
+  .eval-table tbody,
+  .eval-table tr,
+  .eval-table th,
+  .eval-table td {
+    display: block;
+  }
+
+  .eval-table thead {
+    display: none;
+  }
+
+  .eval-table tbody tr {
+    margin-block-end: 1rem;
+    border: 1px solid var(--border-warm);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  .eval-table tbody th {
+    background: var(--bg-tint);
+    padding: 0.65rem 0.9rem;
+    border-bottom: 1px solid var(--border-warm);
+  }
+
+  .eval-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.9rem;
+    border-bottom: 1px solid #f2ece2;
+  }
+
+  .eval-table tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .eval-table tbody td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+}
