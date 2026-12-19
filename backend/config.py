@@ -22,9 +22,17 @@ class Settings:
     agent_model_id: str
     frontend_origin: str
     video_cache_dir: Path
+    transcribe_languages: tuple[str, ...]
+    transcribe_fallback_language: str
+    whisper_model: str = "small"
 
     @classmethod
     def from_env(cls) -> "Settings":
+        raw_langs = os.environ.get("TRANSCRIBE_LANGUAGES", "hi-IN,mr-IN,en-IN")
+        languages = tuple(lang.strip() for lang in raw_langs.split(",") if lang.strip())
+        if not languages:
+            languages = ("hi-IN", "mr-IN", "en-IN")
+        fallback_lang = os.environ.get("TRANSCRIBE_FALLBACK_LANGUAGE", "").strip() or languages[0]
         return cls(
             aws_region=os.environ.get("AWS_REGION", "ap-south-1"),
             bedrock_region=os.environ.get("BEDROCK_REGION", "us-east-1"),
@@ -35,6 +43,9 @@ class Settings:
             ),
             frontend_origin=os.environ.get("FRONTEND_ORIGIN", "http://localhost:3000"),
             video_cache_dir=Path(os.environ.get("VIDEO_CACHE_DIR", "/tmp/andaaz")),
+            transcribe_languages=languages,
+            transcribe_fallback_language=fallback_lang,
+            whisper_model=os.environ.get("WHISPER_MODEL", "small").strip() or "small",
         )
 
     def require_bucket(self) -> str:

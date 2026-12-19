@@ -85,9 +85,10 @@ def compute_window(
 
 
 def _format_mm_ss(ts_seconds: float) -> str:
-    total = max(0, int(round(ts_seconds)))
-    minutes, seconds = divmod(total, 60)
-    return f"{minutes:02d}_{seconds:02d}"
+    total_ms = max(0, int(round(ts_seconds * 1000)))
+    total_seconds, millis = divmod(total_ms, 1000)
+    minutes, seconds = divmod(total_seconds, 60)
+    return f"{minutes:02d}_{seconds:02d}_{millis:03d}"
 
 
 def _pick_closest_frame(

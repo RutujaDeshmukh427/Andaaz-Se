@@ -13,6 +13,7 @@ from botocore.config import Config
 from botocore.exceptions import ClientError
 
 from backend import s3_io
+from backend import frames
 from backend.config import Settings, settings
 
 logger = logging.getLogger(__name__)
@@ -35,6 +36,10 @@ def _sanitize_job_name(raw_name: str) -> str:
     return cleaned[:200]
 
 
+class TranscribeAccessDenied(RuntimeError):
+    """The cloud transcription service declined this request."""
+
+
 def _start_and_wait(
     client,
     job_name: str,
@@ -42,6 +47,29 @@ def _start_and_wait(
     bucket: str,
     output_key: str,
     multi_language: bool,
+    language_options: tuple[str, ...] = ("hi-IN", "mr-IN", "en-IN"),
+    fallback_language: str = "hi-IN",
+    poll_interval_s: float = 5.0,
+) -> None:
+    try:
+        _start_and_wait_impl(client, job_name, media_uri, bucket, output_key,
+                             multi_language, language_options, fallback_language, poll_interval_s)
+    except ClientError as exc:
+        code = exc.response.get("Error", {}).get("Code", "")
+        if code in ("AccessDenied", "AccessDeniedException"):
+            raise TranscribeAccessDenied("Amazon Transcribe declined the request") from exc
+        raise
+
+
+def _start_and_wait_impl(
+    client,
+    job_name: str,
+    media_uri: str,
+    bucket: str,
+    output_key: str,
+    multi_language: bool,
+    language_options: tuple[str, ...] = ("hi-IN", "mr-IN", "en-IN"),
+    fallback_language: str = "hi-IN",
     poll_interval_s: float = 5.0,
 ) -> None:
     kwargs: dict[str, Any] = {
@@ -51,11 +79,11 @@ def _start_and_wait(
         "OutputBucketName": bucket,
         "OutputKey": output_key,
     }
-    if multi_language:
+    if multi_language and len(language_options) > 1:
         kwargs["IdentifyMultipleLanguages"] = True
-        kwargs["LanguageOptions"] = ["hi-IN", "en-IN"]
+        kwargs["LanguageOptions"] = list(language_options)
     else:
-        kwargs["LanguageCode"] = "hi-IN"
+        kwargs["LanguageCode"] = fallback_language
 
     client.start_transcription_job(**kwargs)
 
@@ -125,13 +153,13 @@ def _build_segment(seg_id: int, words: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def transcribe_session(
+def _transcribe_cloud_session(
     sid: str,
     force: bool = False,
     cfg: Settings = settings,
     poll_interval_s: float = 5.0,
 ) -> list[dict[str, Any]]:
-    """Run Amazon Transcribe (with hi-IN fallback) and return cached or fresh segments."""
+    """Run Amazon Transcribe (with configurable languages) and return cached or fresh segments."""
     seg_key = s3_io.segments_key(sid)
     raw_key = s3_io.raw_transcript_key(sid)
 
@@ -148,33 +176,69 @@ def transcribe_session(
         client = get_transcribe_client(cfg.aws_region)
         stamp = int(time.time())
 
-        multi_job = _sanitize_job_name(f"andaaz-{sid}-multi-{stamp}")
-        try:
-            logger.info("Starting multi-language Transcribe job %s for %s", multi_job, media_uri)
+        language_options = cfg.transcribe_languages
+        fallback_language = cfg.transcribe_fallback_language
+
+        if len(language_options) == 1:
+            single_lang = language_options[0]
+            single_job = _sanitize_job_name(f"andaaz-{sid}-{single_lang}-{stamp}")
+            logger.info(
+                "Starting single-language Transcribe job %s (%s) for %s",
+                single_job,
+                single_lang,
+                media_uri,
+            )
             _start_and_wait(
                 client,
-                job_name=multi_job,
-                media_uri=media_uri,
-                bucket=bucket,
-                output_key=raw_key,
-                multi_language=True,
-                poll_interval_s=poll_interval_s,
-            )
-        except (ClientError, RuntimeError) as exc:
-            logger.warning(
-                "Multi-language Transcribe failed (%s); falling back to LanguageCode='hi-IN'",
-                exc,
-            )
-            fallback_job = _sanitize_job_name(f"andaaz-{sid}-hi-{stamp}")
-            _start_and_wait(
-                client,
-                job_name=fallback_job,
+                job_name=single_job,
                 media_uri=media_uri,
                 bucket=bucket,
                 output_key=raw_key,
                 multi_language=False,
+                language_options=language_options,
+                fallback_language=single_lang,
                 poll_interval_s=poll_interval_s,
             )
+        else:
+            multi_job = _sanitize_job_name(f"andaaz-{sid}-multi-{stamp}")
+            try:
+                logger.info(
+                    "Starting multi-language Transcribe job %s (%s) for %s",
+                    multi_job,
+                    ",".join(language_options),
+                    media_uri,
+                )
+                _start_and_wait(
+                    client,
+                    job_name=multi_job,
+                    media_uri=media_uri,
+                    bucket=bucket,
+                    output_key=raw_key,
+                    multi_language=True,
+                    language_options=language_options,
+                    fallback_language=fallback_language,
+                    poll_interval_s=poll_interval_s,
+                )
+            except TranscribeAccessDenied:
+                raise
+            except (ClientError, RuntimeError) as exc:
+                logger.warning(
+                    "Multi-language Transcribe failed (%s); falling back to LanguageCode='%s'",
+                    exc,
+                    fallback_language,
+                )
+                fallback_job = _sanitize_job_name(f"andaaz-{sid}-{fallback_language}-{stamp}")
+                _start_and_wait(
+                    client,
+                    job_name=fallback_job,
+                    media_uri=media_uri,
+                    bucket=bucket,
+                    output_key=raw_key,
+                    multi_language=False,
+                    language_options=language_options,
+                    fallback_language=fallback_language,
+                    poll_interval_s=poll_interval_s,
+                )
 
         raw_data = s3_io.get_json(raw_key, cfg=cfg)
         if not isinstance(raw_data, dict):
@@ -183,6 +247,56 @@ def transcribe_session(
     segments = to_segments(raw_data)
     s3_io.put_json(seg_key, segments, cfg=cfg)
     return segments
+
+
+@lru_cache(maxsize=2)
+def _get_whisper_model(model_size: str):
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError as exc:
+        raise RuntimeError("Local transcription requires faster-whisper. Install backend/requirements.txt.") from exc
+    return WhisperModel(model_size, device="cpu", compute_type="int8")
+
+
+def transcribe_local(video_path: str, model_size: str = "small") -> list[dict[str, Any]]:
+    """Transcribe a local video and return the same segments as Amazon Transcribe."""
+    model = _get_whisper_model(model_size)
+    segments, _ = model.transcribe(
+        video_path,
+        word_timestamps=True,
+        vad_filter=True,
+        initial_prompt="Gajar ka halwa, desi ghee, doodh, cheeni, elaichi, thoda sa, ek chutki.",
+    )
+    items = []
+    for segment in segments:
+        words = [w for w in (segment.words or []) if w.start is not None and w.end is not None]
+        if not words and segment.text.strip():
+            items.append({"type": "pronunciation", "start_time": segment.start,
+                          "end_time": segment.end, "alternatives": [{"content": segment.text.strip()}]})
+        for word in words:
+            items.append({"type": "pronunciation", "start_time": word.start,
+                          "end_time": word.end, "alternatives": [{"content": word.word.strip()}]})
+    result = to_segments({"results": {"items": items}})
+    if not result:
+        raise RuntimeError("Local transcription found no speech in the video.")
+    return result
+
+
+def transcribe_session(
+    sid: str,
+    force: bool = False,
+    cfg: Settings = settings,
+    poll_interval_s: float = 5.0,
+) -> list[dict[str, Any]]:
+    """Use cached/cloud transcription, falling back locally if Transcribe is denied."""
+    try:
+        return _transcribe_cloud_session(sid, force=force, cfg=cfg, poll_interval_s=poll_interval_s)
+    except TranscribeAccessDenied:
+        logger.warning("Amazon Transcribe unavailable for sid=%s; using local Faster-Whisper", sid)
+        video_path, _ = frames.ensure_local_video(sid, cfg=cfg)
+        segments = transcribe_local(str(video_path), cfg.whisper_model)
+        s3_io.put_json(s3_io.segments_key(sid), segments, cfg=cfg)
+        return segments
 
 
 def main() -> int:

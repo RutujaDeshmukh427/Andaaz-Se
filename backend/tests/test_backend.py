@@ -3,14 +3,33 @@
 import json
 from pathlib import Path
 from unittest.mock import patch
+from botocore.exceptions import ClientError
 
 from fastapi.testclient import TestClient
 
 from backend import frames, main as backend_main, tools, transcribe_job, vision
-from backend.jobs import job_store
+from backend.jobs import JobStore, job_store
 from eval import evaluate as eval_mod
 
 SAMPLE_VIDEO = Path(__file__).resolve().parents[2] / "benchmark_data" / "val" / "ep_val_00.mp4"
+
+
+def test_transcribe_denial_uses_local_segments():
+    denied = ClientError({"Error": {"Code": "AccessDeniedException", "Message": "denied"}},
+                         "StartTranscriptionJob")
+    segments = [{"id": 1, "start": 1.0, "end": 2.0, "text": "thoda sa ghee", "words": []}]
+    with (
+        patch("backend.transcribe_job.s3_io.get_json", return_value=None),
+        patch("backend.transcribe_job.get_transcribe_client"),
+        patch("backend.transcribe_job._start_and_wait_impl", side_effect=denied) as cloud,
+        patch("backend.transcribe_job.frames.ensure_local_video", return_value=(SAMPLE_VIDEO, 30.0)),
+        patch("backend.transcribe_job.transcribe_local", return_value=segments) as local,
+        patch("backend.transcribe_job.s3_io.put_json") as save,
+    ):
+        assert transcribe_job.transcribe_session("demo") == segments
+    cloud.assert_called_once()
+    local.assert_called_once()
+    save.assert_called_once_with("transcripts/demo/segments.json", segments, cfg=transcribe_job.settings)
 
 
 def test_to_segments_groups_by_gap_and_keeps_devanagari():
@@ -266,4 +285,67 @@ def test_eval_unit_conversion_and_midpoint_error():
     assert report["matched_count"] == 1
     assert report["inside_range_count"] == 1
     assert report["mean_midpoint_error_g"] == 0.0
+
+
+def test_frame_keys_preserve_milliseconds():
+    assert tools._format_mm_ss(2.1) == "00_02_100"
+    assert tools._format_mm_ss(2.4) == "00_02_400"
+    assert tools._format_mm_ss(2.1) != tools._format_mm_ss(2.4)
+
+
+def test_job_store_persists_across_instances_and_guards_active(tmp_path):
+    store_a = JobStore(state_dir=tmp_path)
+    store_b = JobStore(state_dir=tmp_path)
+
+    assert store_a.try_start_job("sess-1", stage="uploaded") is True
+    store_a.set_stage("sess-1", "analyzing")
+    store_a.add_trace("sess-1", "inspect_moments", "Checked 2 windows")
+
+    # Separate instance (simulating another worker or restart) sees the state
+    status = store_b.get_status("sess-1")
+    assert status is not None
+    assert status["stage"] == "analyzing"
+    assert len(status["trace"]) == 1
+
+    # Guard prevents duplicate active runs
+    assert store_b.try_start_job("sess-1", stage="uploaded") is False
+
+    # Once failed/done, a new run is allowed
+    store_b.fail_job("sess-1", "transient error")
+    assert store_a.try_start_job("sess-1", stage="uploaded") is True
+
+
+def test_forced_rerun_respects_active_job_guard(tmp_path):
+    client = TestClient(backend_main.app)
+    sid = "guard-force-test"
+    job_store.init_job(sid, stage="analyzing")
+
+    with (
+        patch("backend.s3_io.exists", return_value=True),
+        patch("backend.main._run_pipeline_bg") as mock_bg,
+    ):
+        resp = client.post(f"/process/{sid}?force=1")
+        assert resp.status_code == 200
+        assert resp.json() == {"status": "started"}
+        mock_bg.assert_not_called()
+
+    job_store.fail_job(sid, "cleanup")
+
+
+def test_eval_strict_number_and_range_validation():
+    assert eval_mod.parse_number("1.5") == 1.5
+    assert eval_mod.parse_number("3/4") == 0.75
+    assert eval_mod.parse_number("1 1/2") == 1.5
+    assert eval_mod.parse_number("1-2") is None
+    assert eval_mod.parse_number("-5") is None
+    assert eval_mod.parse_number("1.2.3") is None
+    assert eval_mod.parse_number("a/b") is None
+    assert eval_mod.parse_number("1/0") is None
+    assert eval_mod.parse_number("about 2") is None
+
+    # Reversed or negative ranges rejected
+    assert eval_mod.to_grams_range("3", "1", "tbsp", "ghee") is None
+    assert eval_mod.to_grams_range("-1", "2", "tbsp", "ghee") is None
+    assert eval_mod.to_grams_range("1-2", "3", "tbsp", "ghee") is None
+    assert eval_mod.to_grams_range("1", "2", "tbsp", "ghee") is not None
 

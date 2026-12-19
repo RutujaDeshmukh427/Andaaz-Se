@@ -152,13 +152,7 @@ class AndaazMultimodalModel(nn.Module):
     def predict_timeline_states(self, full_video_features: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
         """Classify cooking state for every sampled frame in a full video [T_full, 24]."""
         self.eval()
-        x = self.vis_proj(full_video_features.unsqueeze(0))  # [1, T_full, H]
-        # Sliding chunk encoding if longer than training window
-        t_full = x.size(1)
-        if t_full <= self.pos_embed.size(1):
-            enc = self.vis_encoder(x + self.pos_embed[:, :t_full, :])
-        else:
-            enc = self.vis_encoder(x)
+        enc = self.encode_video(full_video_features.unsqueeze(0))  # [1, T_full, H]
         logits = self.state_head(enc).squeeze(0)  # [T_full, num_states]
         probs = F.softmax(logits, dim=-1)
         return probs, logits.argmax(dim=-1)

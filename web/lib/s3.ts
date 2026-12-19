@@ -8,7 +8,12 @@ let cachedRegion = "";
 function getClient(): S3Client {
   const region = getAwsRegion();
   if (!cachedClient || cachedRegion !== region) {
-    cachedClient = new S3Client({ region });
+    cachedClient = new S3Client({
+      region,
+      // Prevent SDK v3 from embedding an empty-body CRC32 checksum into presigned PUT URLs
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
+    });
     cachedRegion = region;
   }
   return cachedClient;

@@ -55,24 +55,30 @@ INGREDIENT_DENSITY: dict[str, float] = {
 }
 
 
+_SIMPLE_NUMBER_RE = re.compile(r"^\d+(?:\.\d+)?$")
+_FRACTION_RE = re.compile(r"^(\d+)\s*/\s*(\d+)$")
+_MIXED_NUMBER_RE = re.compile(r"^(\d+)\s+(\d+)\s*/\s*(\d+)$")
+
+
 def parse_number(raw: str) -> Optional[float]:
     cleaned = raw.strip()
     if not cleaned:
         return None
-    if "/" in cleaned:
-        total = 0.0
-        for part in cleaned.split():
-            if "/" in part:
-                num_s, den_s = part.split("/", maxsplit=1)
-                num, den = float(num_s), float(den_s)
-                if den == 0:
-                    return None
-                total += num / den
-            else:
-                total += float(part)
-        return total
-    digits = re.sub(r"[^0-9.]", "", cleaned)
-    return float(digits) if digits else None
+    mixed = _MIXED_NUMBER_RE.match(cleaned)
+    if mixed:
+        whole, num, den = int(mixed.group(1)), int(mixed.group(2)), int(mixed.group(3))
+        if den == 0:
+            return None
+        return whole + (num / den)
+    frac = _FRACTION_RE.match(cleaned)
+    if frac:
+        num, den = int(frac.group(1)), int(frac.group(2))
+        if den == 0:
+            return None
+        return num / den
+    if _SIMPLE_NUMBER_RE.match(cleaned):
+        return float(cleaned)
+    return None
 
 
 def to_grams_range(
@@ -83,7 +89,7 @@ def to_grams_range(
 ) -> Optional[tuple[float, float]]:
     low = parse_number(low_str)
     high = parse_number(high_str)
-    if low is None or high is None:
+    if low is None or high is None or low < 0 or high < 0 or low > high:
         return None
 
     norm_unit = unit_str.strip().lower()

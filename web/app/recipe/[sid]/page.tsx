@@ -64,6 +64,9 @@ export default function RecipeViewerPage({
             setStatusError(
               data.error || data.detail || `Status request failed (${resp.status}).`
             );
+            if (resp.status !== 404) {
+              timerId = setTimeout(poll, 3000);
+            }
           }
           return;
         }

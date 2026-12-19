@@ -78,17 +78,19 @@ def process_video(
             )
             return {"status": "done", "cached": True, "recipe": cached_recipe}
 
-    current = job_store.get_status(sid)
-    if current and current["stage"] in ("uploaded", "transcribing", "analyzing", "writing"):
+    if not job_store.try_start_job(sid, stage="uploaded"):
         return {"status": "started"}
 
     if not s3_io.exists(s3_io.video_key(sid), cfg=settings):
+        job_store.fail_job(
+            sid,
+            f"Video not found at s3://{settings.s3_bucket}/{s3_io.video_key(sid)}",
+        )
         raise HTTPException(
             status_code=404,
             detail=f"Video not found at s3://{settings.s3_bucket}/{s3_io.video_key(sid)}",
         )
 
-    job_store.init_job(sid, stage="uploaded")
     background_tasks.add_task(_run_pipeline_bg, sid, force == 1)
     return {"status": "started"}
 

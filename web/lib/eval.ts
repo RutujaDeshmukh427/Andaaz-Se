@@ -45,27 +45,41 @@ const INGREDIENT_DENSITY: Record<string, number> = {
   kishmish: 0.65,
 };
 
+const SIMPLE_NUMBER_RE = /^\d+(?:\.\d+)?$/;
+const FRACTION_RE = /^(\d+)\s*\/\s*(\d+)$/;
+const MIXED_NUMBER_RE = /^(\d+)\s+(\d+)\s*\/\s*(\d+)$/;
+
 function parseBound(raw: string): number | null {
   const cleaned = raw.trim();
   if (!cleaned) return null;
-  if (cleaned.includes("/")) {
-    const parts = cleaned.split(/\s+/);
-    let total = 0;
-    for (const part of parts) {
-      if (part.includes("/")) {
-        const [num, den] = part.split("/").map(Number);
-        if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return null;
-        total += num / den;
-      } else {
-        const val = Number(part);
-        if (!Number.isFinite(val)) return null;
-        total += val;
-      }
+
+  const mixed = cleaned.match(MIXED_NUMBER_RE);
+  if (mixed) {
+    const whole = Number(mixed[1]);
+    const num = Number(mixed[2]);
+    const den = Number(mixed[3]);
+    if (!Number.isFinite(whole) || !Number.isFinite(num) || !Number.isFinite(den) || den === 0) {
+      return null;
     }
-    return total;
+    return whole + num / den;
   }
-  const parsed = Number(cleaned.replace(/[^0-9.]/g, ""));
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+
+  const frac = cleaned.match(FRACTION_RE);
+  if (frac) {
+    const num = Number(frac[1]);
+    const den = Number(frac[2]);
+    if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) {
+      return null;
+    }
+    return num / den;
+  }
+
+  if (SIMPLE_NUMBER_RE.test(cleaned)) {
+    const parsed = Number(cleaned);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  return null;
 }
 
 export function quantityToGrams(
@@ -76,7 +90,9 @@ export function quantityToGrams(
 ): [number, number] | null {
   const low = parseBound(lowStr);
   const high = parseBound(highStr);
-  if (low === null || high === null) return null;
+  if (low === null || high === null || low < 0 || high < 0 || low > high) {
+    return null;
+  }
 
   const normUnit = unitStr.trim().toLowerCase();
   if (normUnit in UNIT_ML && (normUnit === "g" || normUnit === "gram" || normUnit === "grams" || normUnit === "kg")) {
