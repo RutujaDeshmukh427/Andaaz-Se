@@ -1,10 +1,11 @@
 import fs from "fs";
 import path from "path";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import type { GroundTruthEntry } from "@/lib/types";
 
 interface GroundTruthFile {
   _meta?: {
+    sid?: string;
     source_video?: string;
     notes?: string;
   };
@@ -12,13 +13,21 @@ interface GroundTruthFile {
   [key: string]: unknown;
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const gtPath = path.resolve(process.cwd(), "..", "eval", "ground_truth.json");
     if (!fs.existsSync(gtPath)) {
       return NextResponse.json({ groundTruth: {}, notes: null });
     }
     const raw = JSON.parse(fs.readFileSync(gtPath, "utf-8")) as GroundTruthFile;
+    const requestedSid = request.nextUrl.searchParams.get("sid")?.trim() ?? "";
+    const metaSid = raw._meta?.sid?.trim() ?? "";
+
+    // Only apply weighed ground truth when it belongs to the requested session.
+    if (requestedSid && metaSid !== requestedSid) {
+      return NextResponse.json({ groundTruth: {}, notes: null });
+    }
+
     const notes = raw._meta?.notes ?? null;
 
     if (raw.steps && typeof raw.steps === "object") {

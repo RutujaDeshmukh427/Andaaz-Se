@@ -27,11 +27,16 @@ def video_duration(video_path: str | Path) -> float:
         cap.release()
 
 
-def ensure_local_video(sid: str, cfg: Settings = settings) -> tuple[Path, float]:
-    """Download videos/{sid}/raw.mp4 once to local cache and return (path, duration_s)."""
-    local_path = cfg.video_cache_dir / sid / "raw.mp4"
-    if not local_path.exists() or local_path.stat().st_size == 0:
-        s3_io.download_file(s3_io.video_key(sid), local_path, cfg=cfg)
+def ensure_local_video(
+    sid: str,
+    cfg: Settings = settings,
+    force: bool = False,
+) -> tuple[Path, float]:
+    """Download videos/{sid}/raw.mp4 to local cache (refreshing when force=True) and return (path, duration_s)."""
+    safe_sid = s3_io.validate_sid(sid)
+    local_path = cfg.video_cache_dir / safe_sid / "raw.mp4"
+    if force or not local_path.exists() or local_path.stat().st_size == 0:
+        s3_io.download_file(s3_io.video_key(safe_sid), local_path, cfg=cfg)
     duration_s = video_duration(local_path)
     return local_path, duration_s
 
@@ -42,13 +47,14 @@ def extract_window(
     end: float,
     fps: int = 2,
     out_dir: str | Path | None = None,
+    cfg: Settings = settings,
 ) -> list[tuple[float, str]]:
     """Extract frames in [max(0, start), end] via ffmpeg and return (timestamp_sec, path) pairs."""
     clamped_start = max(0.0, float(start))
     clamped_end = max(clamped_start + 0.5, float(end))
 
     if out_dir is None:
-        base_tmp = settings.video_cache_dir / "windows"
+        base_tmp = cfg.video_cache_dir / "windows"
         base_tmp.mkdir(parents=True, exist_ok=True)
         target_dir = Path(tempfile.mkdtemp(prefix="win_", dir=str(base_tmp)))
     else:

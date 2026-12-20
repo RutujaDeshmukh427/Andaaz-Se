@@ -176,3 +176,178 @@ details.andaaz-disclosure[open] > summary .disclosure-chevron {
     color: var(--ink-muted);
   }
 }
+
+/* Horizontal Step-by-Step Visual Guide carousel */
+.step-carousel-section {
+  timeline-scope: --step-track;
+}
+
+.step-carousel-progress {
+  block-size: 0.3rem;
+  border-radius: 9999px;
+  background-color: #eadfcd;
+  overflow: hidden;
+}
+
+.step-carousel-progress-bar {
+  block-size: 100%;
+  inline-size: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #c2410c, #d97706);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress-start, 0.1));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: scroll()) and (timeline-scope: --x)) {
+    @keyframes step-track-progress {
+      from {
+        transform: scaleX(var(--progress-start, 0.1));
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .step-carousel-progress-bar {
+      animation: step-track-progress auto linear both;
+      animation-timeline: --step-track;
+    }
+  }
+}
+
+.step-carousel-track {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* Contain horizontal overscroll only so vertical page scrolling remains fluid */
+  overscroll-behavior-x: contain;
+  touch-action: manipulation;
+  padding-block: 0.125rem 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: #b8a894 transparent;
+  scroll-timeline: --step-track inline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .step-carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+.step-carousel-slide {
+  flex: 0 0 100%;
+  min-inline-size: 0;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 640px) {
+  .step-carousel-slide[data-has-siblings="true"] {
+    flex: 0 0 92%;
+  }
+}
+
+.step-carousel-btn,
+.step-carousel-marker,
+.step-action-btn {
+  touch-action: manipulation;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out,
+    color 150ms ease-out, box-shadow 150ms ease-out, scale 120ms ease-out;
+}
+
+.step-carousel-btn:not(:disabled):active,
+.step-carousel-marker:active,
+.step-action-btn:active {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-carousel-btn,
+  .step-carousel-marker,
+  .step-action-btn {
+    transition: none;
+  }
+  .step-carousel-btn:not(:disabled):active,
+  .step-carousel-marker:active,
+  .step-action-btn:active {
+    scale: 1;
+  }
+}
+
+/* Completed step marker uses emerald fill + crisp border alongside checkmark icon */
+.step-carousel-marker[data-done="true"] {
+  background-color: #ecfdf5;
+  border-color: #047857;
+  color: #064e3b;
+  font-weight: 600;
+}
+
+/* Active marker communicates state via size, border weight, and font weight — not color alone */
+.step-carousel-marker[aria-current="true"] {
+  min-inline-size: 2.75rem;
+  padding-inline: 0.75rem;
+  background-color: #c2410c;
+  border-color: #7c2d12;
+  border-width: 2px;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(124 45 18 / 0.25);
+}
+
+.step-carousel-marker[aria-current="true"][data-done="true"] {
+  background-color: #047857;
+  border-color: #064e3b;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgb(6 78 59 / 0.28);
+}
+
+/* Reference frame zoom cue: revealed on hover, keyboard focus, and always visible on touch */
+.step-frame-cue {
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.step-frame-trigger:hover .step-frame-cue,
+.step-frame-trigger:focus-visible .step-frame-cue {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .step-frame-cue {
+    opacity: 1;
+  }
+}
+
+/* Native <dialog> lightbox for full uncropped pan checkpoint frames */
+dialog.frame-lightbox {
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: #ffffff;
+  color: var(--ink-primary);
+  max-inline-size: min(92vw, 46rem);
+  max-block-size: 90dvh;
+  margin: auto;
+  box-shadow: 0 24px 60px rgb(28 25 23 / 0.35);
+  overflow: auto;
+}
+
+dialog.frame-lightbox::backdrop {
+  background-color: rgb(28 25 23 / 0.65);
+  backdrop-filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.frame-lightbox[open] {
+    animation: lightbox-in 180ms ease-out both;
+  }
+
+  @keyframes lightbox-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+}

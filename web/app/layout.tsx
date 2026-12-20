@@ -46,7 +46,7 @@ export default function RootLayout({
         <footer className="border-t border-[#e5dccf] bg-[#f5efe6]/70">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-stone-600 sm:px-6">
             <p>Andaaz Se — Audio gives WHEN, video gives WHAT.</p>
-            <p>Powered by Amazon S3, Amazon Transcribe, Strands Agents, and Amazon Bedrock</p>
+            <p>Powered by Amazon S3, Strands Agents, and Amazon Bedrock</p>
           </div>
         </footer>
       </body>

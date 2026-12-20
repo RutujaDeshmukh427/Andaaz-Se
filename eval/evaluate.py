@@ -81,6 +81,19 @@ def parse_number(raw: str) -> Optional[float]:
     return None
 
 
+_WEIGHT_UNITS = frozenset({"g", "gram", "grams", "kg"})
+_UNIT_KEYS_BY_LEN = sorted(UNIT_TO_ML.keys(), key=len, reverse=True)
+
+
+def _match_unit(norm_unit: str) -> Optional[str]:
+    if norm_unit in UNIT_TO_ML:
+        return norm_unit
+    for key in _UNIT_KEYS_BY_LEN:
+        if re.search(rf"\b{re.escape(key)}\b", norm_unit):
+            return key
+    return None
+
+
 def to_grams_range(
     low_str: str,
     high_str: str,
@@ -93,18 +106,15 @@ def to_grams_range(
         return None
 
     norm_unit = unit_str.strip().lower()
-    if norm_unit in ("g", "gram", "grams", "kg"):
-        factor = UNIT_TO_ML[norm_unit]
+    matched_unit = _match_unit(norm_unit)
+    if matched_unit is None:
+        return None
+
+    if matched_unit in _WEIGHT_UNITS:
+        factor = UNIT_TO_ML[matched_unit]
         return round(low * factor, 2), round(high * factor, 2)
 
-    unit_ml = UNIT_TO_ML.get(norm_unit)
-    if unit_ml is None:
-        for key, val in UNIT_TO_ML.items():
-            if key in norm_unit:
-                unit_ml = val
-                break
-    if unit_ml is None:
-        return None
+    unit_ml = UNIT_TO_ML[matched_unit]
 
     norm_ing = ingredient.strip().lower()
     density = 1.0

@@ -82,6 +82,23 @@ function parseBound(raw: string): number | null {
   return null;
 }
 
+const WEIGHT_UNITS = new Set(["g", "gram", "grams", "kg"]);
+const UNIT_KEYS_BY_LEN = Object.keys(UNIT_ML).sort((a, b) => b.length - a.length);
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function matchUnit(normUnit: string): string | null {
+  if (normUnit in UNIT_ML) return normUnit;
+  for (const key of UNIT_KEYS_BY_LEN) {
+    if (new RegExp(`\\b${escapeRegex(key)}\\b`).test(normUnit)) {
+      return key;
+    }
+  }
+  return null;
+}
+
 export function quantityToGrams(
   lowStr: string,
   highStr: string,
@@ -95,17 +112,15 @@ export function quantityToGrams(
   }
 
   const normUnit = unitStr.trim().toLowerCase();
-  if (normUnit in UNIT_ML && (normUnit === "g" || normUnit === "gram" || normUnit === "grams" || normUnit === "kg")) {
-    const factor = UNIT_ML[normUnit];
+  const matchedUnit = matchUnit(normUnit);
+  if (!matchedUnit) return null;
+
+  if (WEIGHT_UNITS.has(matchedUnit)) {
+    const factor = UNIT_ML[matchedUnit];
     return [Number((low * factor).toFixed(1)), Number((high * factor).toFixed(1))];
   }
 
-  let unitFactor = UNIT_ML[normUnit];
-  if (!unitFactor) {
-    const matchedKey = Object.keys(UNIT_ML).find((key) => normUnit.includes(key));
-    unitFactor = matchedKey ? UNIT_ML[matchedKey] : 0;
-  }
-  if (!unitFactor) return null;
+  const unitFactor = UNIT_ML[matchedUnit];
 
   const normIng = ingredient.trim().toLowerCase();
   let density = 1.0;

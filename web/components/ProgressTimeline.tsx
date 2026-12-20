@@ -16,12 +16,12 @@ const STAGES: { key: JobStage; label: string; detail: string }[] = [
   {
     key: "transcribing",
     label: "Transcribing",
-    detail: "Amazon Transcribe extracting Hinglish speech & word timestamps",
+    detail: "Extracting Hinglish speech & word timestamps",
   },
   {
     key: "analyzing",
     label: "Analyzing",
-    detail: "Strands Agent inspecting sharp pan frames via Amazon Bedrock Nova Pro",
+    detail: "Matching pan frames and spoken cues with Strands Agent & Amazon Bedrock",
   },
   {
     key: "writing",

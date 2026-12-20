@@ -5,10 +5,15 @@ import Link from "next/link";
 import { ArrowLeft, ChevronDown, Clock, RefreshCw, Terminal, Utensils } from "lucide-react";
 import EvalTable from "@/components/EvalTable";
 import ProgressTimeline from "@/components/ProgressTimeline";
-import StepCard from "@/components/StepCard";
+import StepCarousel from "@/components/StepCarousel";
 import VideoPlayer, { type VideoPlayerHandle } from "@/components/VideoPlayer";
 import { evaluateRecipeAgainstGroundTruth } from "@/lib/eval";
-import type { GroundTruthEntry, JobStatus, RecipeResponse } from "@/lib/types";
+import type {
+  GroundTruthEntry,
+  JobStatus,
+  RecipeResponse,
+  StepWithMedia,
+} from "@/lib/types";
 
 export default function RecipeViewerPage({
   params,
@@ -26,9 +31,11 @@ export default function RecipeViewerPage({
   const [statusError, setStatusError] = useState<string | null>(null);
   const [recipe, setRecipe] = useState<RecipeResponse | null>(null);
   const [retrying, setRetrying] = useState(false);
+  const [pollNonce, setPollNonce] = useState(0);
 
   const [groundTruth, setGroundTruth] = useState<Record<string, GroundTruthEntry>>({});
   const [evalNotes, setEvalNotes] = useState<string | undefined>(undefined);
+  const [activeStep, setActiveStep] = useState<StepWithMedia | null>(null);
 
   const loadRecipe = useCallback(async () => {
     const resp = await fetch(`/api/recipe/${encodeURIComponent(sid)}`, {
@@ -64,7 +71,7 @@ export default function RecipeViewerPage({
             setStatusError(
               data.error || data.detail || `Status request failed (${resp.status}).`
             );
-            if (resp.status !== 404) {
+            if (resp.status !== 404 && resp.status !== 400) {
               timerId = setTimeout(poll, 3000);
             }
           }
@@ -80,7 +87,17 @@ export default function RecipeViewerPage({
         });
 
         if (data.stage === "done") {
-          await loadRecipe();
+          try {
+            await loadRecipe();
+          } catch (recipeErr) {
+            if (!cancelled) {
+              setStatusError(
+                recipeErr instanceof Error
+                  ? recipeErr.message
+                  : "Recipe completed, but could not be loaded."
+              );
+            }
+          }
           return;
         }
 
@@ -105,12 +122,12 @@ export default function RecipeViewerPage({
       cancelled = true;
       if (timerId) clearTimeout(timerId);
     };
-  }, [sid, loadRecipe]);
+  }, [sid, loadRecipe, pollNonce]);
 
   useEffect(() => {
     if (status.stage !== "done") return;
     let active = true;
-    fetch("/api/eval", { cache: "no-store" })
+    fetch(`/api/eval?sid=${encodeURIComponent(sid)}`, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then(
         (
@@ -130,12 +147,13 @@ export default function RecipeViewerPage({
     return () => {
       active = false;
     };
-  }, [status.stage]);
+  }, [sid, status.stage]);
 
   const handleRetry = async (force = false) => {
     setRetrying(true);
     setStatusError(null);
     setRecipe(null);
+    setGroundTruth({});
     try {
       const resp = await fetch("/api/process", {
         method: "POST",
@@ -150,8 +168,7 @@ export default function RecipeViewerPage({
         throw new Error(err.error || err.detail || "Failed to restart job.");
       }
       setStatus({ stage: "uploaded", error: null, trace: [] });
-      // Trigger page reload cleanly or re-poll via window location reload
-      window.location.reload();
+      setPollNonce((n) => n + 1);
     } catch (err) {
       setStatusError(err instanceof Error ? err.message : "Retry failed.");
     } finally {
@@ -165,8 +182,8 @@ export default function RecipeViewerPage({
   }, [recipe, groundTruth, evalNotes]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-700 hover:text-orange-800"
@@ -175,7 +192,7 @@ export default function RecipeViewerPage({
           <span>Back to uploads</span>
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <span className="rounded-lg bg-[#f5efe6] px-2.5 py-1 font-mono text-xs text-stone-700">
             Session: {sid}
           </span>
@@ -184,7 +201,7 @@ export default function RecipeViewerPage({
               type="button"
               disabled={retrying}
               onClick={() => void handleRetry(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5dccf] bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50"
+              className="step-action-btn inline-flex items-center gap-1.5 rounded-lg border border-[#d6c9b8] bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Re-run pipeline</span>
@@ -202,10 +219,10 @@ export default function RecipeViewerPage({
           <button
             type="button"
             disabled={retrying}
-            onClick={() => void handleRetry(false)}
+            onClick={() => void handleRetry(status.stage === "done")}
             className="mt-3 rounded-lg bg-rose-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-800"
           >
-            Start / Retry Processing
+            {status.stage === "done" ? "Re-run Pipeline" : "Start / Retry Processing"}
           </button>
         </div>
       )}
@@ -220,32 +237,34 @@ export default function RecipeViewerPage({
           />
         </>
       ) : (
-        <div className="space-y-8">
-          <header className="space-y-2 border-b border-[#e5dccf] pb-5">
-            <h1 className="text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
+        <div className="space-y-4">
+          <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#e5dccf] pb-3">
+            <h1 className="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
               {recipe.dish}
             </h1>
             {recipe.total_active_time && (
-              <p className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-700">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 sm:text-sm">
                 <Clock className="h-4 w-4 text-orange-700" aria-hidden="true" />
                 <span>Total active time: {recipe.total_active_time}</span>
               </p>
             )}
           </header>
 
-          {/* Two-column viewer: sticky video left, steps right */}
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,44%)_minmax(0,56%)]">
-            <div className="space-y-4 lg:sticky lg:top-6">
+          {/* Two-column viewer: compact adaptive video left, interactive slide guide right */}
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,36%)_minmax(0,64%)]">
+            <div className="space-y-3 lg:sticky lg:top-4">
               <VideoPlayer
                 ref={playerRef}
                 src={recipe.video_url}
                 dishTitle={recipe.dish}
                 posterUrl={recipe.steps[0]?.reference_frame_url ?? null}
+                activeStepLabel={activeStep ? `Step ${activeStep.n}` : null}
+                activeStepTimestamp={activeStep?.timestamp ?? null}
               />
 
               {status.trace.length > 0 && (
-                <details className="andaaz-disclosure rounded-2xl border border-[#e5dccf] bg-white p-4 shadow-sm">
-                  <summary className="flex items-center gap-2 text-sm font-semibold text-stone-800">
+                <details className="andaaz-disclosure rounded-2xl border border-[#e5dccf] bg-white px-3.5 py-2.5 shadow-sm">
+                  <summary className="flex items-center gap-2 text-xs font-semibold text-stone-800 sm:text-sm">
                     <ChevronDown
                       className="disclosure-chevron h-4 w-4 shrink-0 text-stone-600"
                       aria-hidden="true"
@@ -253,11 +272,11 @@ export default function RecipeViewerPage({
                     <Terminal className="h-4 w-4 shrink-0 text-orange-700" aria-hidden="true" />
                     <span>Agent Tool Trace ({status.trace.length})</span>
                   </summary>
-                  <ul className="mt-3 space-y-2 pl-6 text-xs text-stone-700">
+                  <ul className="mt-2.5 space-y-1.5 pl-6 text-xs text-stone-700">
                     {status.trace.map((entry, idx) => (
                       <li
                         key={`${entry.tool}-${idx}`}
-                        className="rounded-lg border border-[#eee7db] bg-[#fbf8f3] px-3 py-2"
+                        className="rounded-lg border border-[#eee7db] bg-[#fbf8f3] px-3 py-1.5"
                       >
                         <span className="font-mono font-semibold text-orange-800">
                           {entry.tool}
@@ -270,51 +289,43 @@ export default function RecipeViewerPage({
               )}
             </div>
 
-            <div className="space-y-5">
-              {/* Prep & Equipment Card */}
+            <div className="min-w-0 space-y-3.5">
+              {/* Compact Prep & Equipment Strip */}
               <section
                 aria-labelledby="prep-heading"
-                className="rounded-2xl border border-[#e5dccf] bg-white p-5 shadow-sm"
+                className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#e5dccf] bg-white px-3.5 py-2.5 shadow-sm"
               >
-                <div className="flex items-center gap-2">
-                  <Utensils className="h-5 w-5 text-orange-700" aria-hidden="true" />
-                  <h2 id="prep-heading" className="text-lg font-bold text-stone-900">
-                    Prep &amp; Equipment
+                <div className="flex shrink-0 items-center gap-1.5 pr-1">
+                  <Utensils className="h-4 w-4 text-orange-700" aria-hidden="true" />
+                  <h2 id="prep-heading" className="text-xs font-bold uppercase tracking-wide text-stone-900">
+                    Prep
                   </h2>
                 </div>
                 {recipe.prep_equipment.length > 0 ? (
-                  <ul className="mt-3 flex flex-wrap gap-2">
+                  <ul className="flex flex-wrap gap-1.5">
                     {recipe.prep_equipment.map((item) => (
                       <li
                         key={item}
-                        className="rounded-full border border-[#e5dccf] bg-[#faf7f2] px-3 py-1 text-sm font-medium text-stone-800"
+                        className="rounded-full border border-[#e5dccf] bg-[#faf7f2] px-2.5 py-0.5 text-xs font-medium text-stone-800"
                       >
                         {item}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-2 text-sm text-stone-600">
+                  <p className="text-xs text-stone-600">
                     Heavy-bottomed kadhai and a wide spatula.
                   </p>
                 )}
               </section>
 
-              {/* Step Cards */}
-              <section aria-labelledby="steps-heading" className="space-y-4">
-                <h2 id="steps-heading" className="text-xl font-bold text-stone-900">
-                  Step-by-Step Visual Guide ({recipe.steps.length} steps)
-                </h2>
-                <div className="space-y-4">
-                  {recipe.steps.map((step) => (
-                    <StepCard
-                      key={step.n}
-                      step={step}
-                      onSeek={(ts) => playerRef.current?.seekTo(ts)}
-                    />
-                  ))}
-                </div>
-              </section>
+              {/* Step-by-Step Horizontal Visual Guide */}
+              <StepCarousel
+                sessionId={sid}
+                steps={recipe.steps}
+                onSeek={(ts) => playerRef.current?.seekTo(ts)}
+                onActiveStepChange={setActiveStep}
+              />
             </div>
           </div>
 

@@ -424,21 +424,29 @@ class AndaazRecipePipeline:
         return "\n".join(lines)
 
 
-def refine_recipe_with_bedrock(recipe_payload: Dict[str, Any], model_id: str = "amazon.nova-pro-v1:0") -> str:
+def refine_recipe_with_bedrock(
+    recipe_payload: Dict[str, Any],
+    model_id: Optional[str] = None,
+    region_name: Optional[str] = None,
+) -> str:
     """Optional Amazon Bedrock (Nova) polish hook for turning structured JSON into narrative prose."""
+    import os
+
     try:
         import boto3  # type: ignore
     except ImportError as exc:
         raise RuntimeError("Install boto3 (`pip install boto3`) to call Amazon Bedrock.") from exc
 
-    client = boto3.client("bedrock-runtime")
+    resolved_model = model_id or os.environ.get("VISION_MODEL_ID", "apac.amazon.nova-pro-v1:0")
+    resolved_region = region_name or os.environ.get("BEDROCK_REGION") or os.environ.get("AWS_REGION")
+    client = boto3.client("bedrock-runtime", region_name=resolved_region) if resolved_region else boto3.client("bedrock-runtime")
     prompt = (
         "Convert this calibrated Andaaz Se recipe JSON into warm, crystal-clear instructions for a "
         "first-time cook. Keep every exact calibrated measurement and visual checkpoint intact.\n\n"
         + json.dumps(recipe_payload, indent=2)
     )
     resp = client.converse(
-        modelId=model_id,
+        modelId=resolved_model,
         messages=[{"role": "user", "content": [{"text": prompt}]}],
         inferenceConfig={"temperature": 0.2, "maxTokens": 1200},
     )

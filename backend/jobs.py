@@ -1,6 +1,8 @@
 """Thread- and process-safe file-backed job store for pipeline progress and tool traces."""
 
+from contextlib import contextmanager
 from datetime import datetime, timezone
+import fcntl
 import json
 import logging
 import os
@@ -8,7 +10,7 @@ from pathlib import Path
 import re
 import tempfile
 import threading
-from typing import Any, Optional, Union
+from typing import Any, Iterator, Optional, Union
 
 from backend.schemas import JobStage
 
@@ -36,6 +38,22 @@ class JobStore:
         if not _SAFE_SID_RE.match(sid):
             return None
         return self._state_dir / f"{sid}.json"
+
+    @contextmanager
+    def _locked(self, sid: str) -> Iterator[None]:
+        """Serialize access across both threads and separate OS processes."""
+        with self._lock:
+            if not _SAFE_SID_RE.match(sid):
+                yield
+                return
+            self._state_dir.mkdir(parents=True, exist_ok=True)
+            lock_path = self._state_dir / f".{sid}.lock"
+            with lock_path.open("a+", encoding="utf-8") as lock_file:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+                try:
+                    yield
+                finally:
+                    fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
 
     def _read_entry(self, sid: str) -> Optional[dict[str, Any]]:
         path = self._job_path(sid)
@@ -72,7 +90,7 @@ class JobStore:
             raise
 
     def init_job(self, sid: str, stage: JobStage = "uploaded") -> None:
-        with self._lock:
+        with self._locked(sid):
             self._write_entry(
                 sid,
                 {
@@ -84,7 +102,7 @@ class JobStore:
 
     def try_start_job(self, sid: str, stage: JobStage = "uploaded") -> bool:
         """Atomically transition sid to active state if it is not already active."""
-        with self._lock:
+        with self._locked(sid):
             current = self._read_entry(sid)
             if current is not None and current["stage"] in _ACTIVE_STAGES:
                 return False
@@ -99,7 +117,7 @@ class JobStore:
             return True
 
     def set_stage(self, sid: str, stage: JobStage) -> None:
-        with self._lock:
+        with self._locked(sid):
             entry = self._read_entry(sid) or {"stage": stage, "error": None, "trace": []}
             entry["stage"] = stage
             if stage != "failed":
@@ -110,14 +128,14 @@ class JobStore:
     def add_trace(self, sid: str, tool: str, summary: str) -> None:
         timestamp = datetime.now(timezone.utc).isoformat()
         record = {"tool": tool, "summary": summary, "timestamp": timestamp}
-        with self._lock:
+        with self._locked(sid):
             entry = self._read_entry(sid) or {"stage": "analyzing", "error": None, "trace": []}
             entry["trace"].append(record)
             self._write_entry(sid, entry)
         logger.info("[trace:%s] %s: %s", sid, tool, summary)
 
     def fail_job(self, sid: str, error: str) -> None:
-        with self._lock:
+        with self._locked(sid):
             entry = self._read_entry(sid) or {"stage": "failed", "error": error, "trace": []}
             entry["stage"] = "failed"
             entry["error"] = error
@@ -125,7 +143,7 @@ class JobStore:
         logger.error("[job:%s] failed: %s", sid, error)
 
     def get_status(self, sid: str) -> Optional[dict[str, Any]]:
-        with self._lock:
+        with self._locked(sid):
             return self._read_entry(sid)
 
 

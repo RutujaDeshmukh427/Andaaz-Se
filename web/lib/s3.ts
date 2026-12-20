@@ -19,10 +19,19 @@ function getClient(): S3Client {
   return cachedClient;
 }
 
+export const SID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
+
+export function isValidSid(sid: string): boolean {
+  return SID_RE.test(sid);
+}
+
 export async function createPresignedUploadUrl(
   sid: string,
   expiresInSeconds = 900
 ): Promise<{ uploadUrl: string; key: string }> {
+  if (!isValidSid(sid)) {
+    throw new Error("Invalid session ID format.");
+  }
   const bucket = getS3Bucket();
   const key = `videos/${sid}/raw.mp4`;
   const command = new PutObjectCommand({
@@ -40,6 +49,9 @@ export async function createPresignedGetUrl(
   key: string,
   expiresInSeconds = 3600
 ): Promise<string> {
+  if (!key || key.includes("..") || key.startsWith("/")) {
+    throw new Error("Invalid S3 object key.");
+  }
   const bucket = getS3Bucket();
   const command = new GetObjectCommand({
     Bucket: bucket,

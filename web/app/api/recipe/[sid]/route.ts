@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchBackend } from "@/lib/env";
-import { createPresignedGetUrl } from "@/lib/s3";
+import { createPresignedGetUrl, isValidSid } from "@/lib/s3";
 import type { Recipe, RecipeResponse, StepWithMedia } from "@/lib/types";
 
 export async function GET(
@@ -9,6 +9,9 @@ export async function GET(
 ) {
   try {
     const { sid } = await context.params;
+    if (!isValidSid(sid)) {
+      return NextResponse.json({ error: "Invalid session ID format." }, { status: 400 });
+    }
     const backendResp = await fetchBackend(`/recipe/${encodeURIComponent(sid)}`);
 
     if (!backendResp.ok) {
@@ -19,10 +22,15 @@ export async function GET(
     const recipe = (await backendResp.json()) as Recipe;
     const videoKey = `videos/${sid}/raw.mp4`;
     const videoUrl = await createPresignedGetUrl(videoKey);
+    const framePrefix = `frames/${sid}/`;
 
     const stepsWithMedia: StepWithMedia[] = await Promise.all(
       (recipe.steps ?? []).map(async (step) => {
-        if (!step.reference_frame) {
+        if (
+          !step.reference_frame ||
+          !step.reference_frame.startsWith(framePrefix) ||
+          step.reference_frame.includes("..")
+        ) {
           return { ...step, reference_frame_url: null };
         }
         try {

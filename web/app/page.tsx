@@ -92,6 +92,13 @@ export default function HomePage() {
 
   const handleFilePicked = (file: File | null) => {
     if (!file) return;
+    const isMp4 =
+      file.type === "video/mp4" || file.name.toLowerCase().endsWith(".mp4");
+    if (!isMp4) {
+      setSelectedFile(null);
+      setErrorMsg("Please choose an MP4 video file (.mp4 / video/mp4).");
+      return;
+    }
     setErrorMsg(null);
     setSelectedFile(file);
   };
@@ -163,11 +170,11 @@ export default function HomePage() {
           Turn Dadi&apos;s cooking video into a beginner-ready recipe
         </h1>
         <p className="text-base text-stone-700">
-          Upload a Hinglish home-cooking video. Amazon Transcribe anchors her spoken cues
-          in time, and our Strands Agent inspects sharp pan frames with Amazon Bedrock to
-          decode <span className="font-semibold">&ldquo;thoda sa&rdquo;</span>,{" "}
-          <span className="font-semibold">&ldquo;bas itna&rdquo;</span>, and the exact
-          visual moment before the milk goes in.
+          Upload a Hinglish home-cooking video to Amazon S3. Our Strands Agent uses
+          Amazon Bedrock to align spoken cues with key pan moments and decode{" "}
+          <span className="font-semibold">&ldquo;thoda sa&rdquo;</span>,{" "}
+          <span className="font-semibold">&ldquo;bas itna&rdquo;</span>, and each visual
+          checkpoint.
         </p>
       </section>
 
@@ -221,7 +228,7 @@ export default function HomePage() {
                   ref={fileInputRef}
                   id="video-file-input"
                   type="file"
-                  accept="video/mp4,video/*"
+                  accept="video/mp4,.mp4"
                   disabled={isBusy}
                   onChange={(e) => handleFilePicked(e.target.files?.[0] ?? null)}
                   className="sr-only"
@@ -244,7 +251,7 @@ export default function HomePage() {
                   <label htmlFor="s3-upload-progress" aria-live="polite">
                     {phase === "signing" && "Requesting presigned S3 upload URL..."}
                     {phase === "uploading" && `Uploading video to S3 (${uploadPct}%)...`}
-                    {phase === "starting" && "Starting Transcribe + Strands Agent pipeline..."}
+                    {phase === "starting" && "Starting Strands Agent pipeline..."}
                   </label>
                   {phase === "uploading" && <span>{uploadPct}%</span>}
                 </div>

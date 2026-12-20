@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchBackend } from "@/lib/env";
+import { isValidSid } from "@/lib/s3";
 
 export async function GET(
   _request: NextRequest,
@@ -7,6 +8,9 @@ export async function GET(
 ) {
   try {
     const { sid } = await context.params;
+    if (!isValidSid(sid)) {
+      return NextResponse.json({ error: "Invalid session ID format." }, { status: 400 });
+    }
     const backendResp = await fetchBackend(`/status/${encodeURIComponent(sid)}`);
     const data = await backendResp.json().catch(() => ({}));
     return NextResponse.json(data, { status: backendResp.status });

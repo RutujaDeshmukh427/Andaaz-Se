@@ -4,6 +4,7 @@ import logging
 import re
 from typing import Any
 
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -43,7 +44,7 @@ def _validate_sid(sid: str) -> str:
 
 def _run_pipeline_bg(sid: str, force: bool) -> None:
     try:
-        agent.run_pipeline(sid, force=force, cfg=settings)
+        agent.run_pipeline(sid, force=force, cfg=settings, job_already_started=True)
     except Exception:
         # Failure state and error message are already recorded in job_store.
         logger.exception("Background pipeline error for sid=%s", sid)
@@ -56,6 +57,8 @@ def health() -> dict[str, Any]:
         "aws_region": settings.aws_region,
         "bedrock_region": settings.bedrock_region,
         "s3_bucket_configured": bool(settings.s3_bucket),
+        "bedrock_provider": settings.bedrock_provider,
+        "transcribe_provider": settings.transcribe_provider,
     }
 
 
@@ -68,7 +71,11 @@ def process_video(
     _validate_sid(sid)
 
     if force != 1:
-        cached_recipe = s3_io.get_json(s3_io.recipe_key(sid), cfg=settings)
+        try:
+            cached_recipe = s3_io.get_json(s3_io.recipe_key(sid), cfg=settings)
+        except (ValueError, ClientError, BotoCoreError) as exc:
+            logger.warning("Could not read cached recipe for sid=%s: %s", sid, exc)
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
         if isinstance(cached_recipe, dict):
             job_store.init_job(sid, stage="done")
             job_store.add_trace(
@@ -81,15 +88,16 @@ def process_video(
     if not job_store.try_start_job(sid, stage="uploaded"):
         return {"status": "started"}
 
-    if not s3_io.exists(s3_io.video_key(sid), cfg=settings):
-        job_store.fail_job(
-            sid,
-            f"Video not found at s3://{settings.s3_bucket}/{s3_io.video_key(sid)}",
-        )
-        raise HTTPException(
-            status_code=404,
-            detail=f"Video not found at s3://{settings.s3_bucket}/{s3_io.video_key(sid)}",
-        )
+    try:
+        video_exists = s3_io.exists(s3_io.video_key(sid), cfg=settings)
+    except (ValueError, ClientError, BotoCoreError) as exc:
+        job_store.fail_job(sid, f"Failed checking video in S3: {exc}")
+        raise HTTPException(status_code=503, detail=f"Failed checking video in S3: {exc}") from exc
+
+    if not video_exists:
+        msg = f"Video not found at s3://{settings.s3_bucket}/{s3_io.video_key(sid)}"
+        job_store.fail_job(sid, msg)
+        raise HTTPException(status_code=404, detail=msg)
 
     background_tasks.add_task(_run_pipeline_bg, sid, force == 1)
     return {"status": "started"}
@@ -102,21 +110,25 @@ def get_status(sid: str) -> dict[str, Any]:
     if status is not None:
         return status
 
-    if s3_io.exists(s3_io.recipe_key(sid), cfg=settings):
-        return {
-            "stage": "done",
-            "error": None,
-            "trace": [
-                {
-                    "tool": "cache",
-                    "summary": f"Recipe available at {s3_io.recipe_key(sid)}",
-                    "timestamp": "",
-                }
-            ],
-        }
+    try:
+        if s3_io.exists(s3_io.recipe_key(sid), cfg=settings):
+            return {
+                "stage": "done",
+                "error": None,
+                "trace": [
+                    {
+                        "tool": "cache",
+                        "summary": f"Recipe available at {s3_io.recipe_key(sid)}",
+                        "timestamp": "",
+                    }
+                ],
+            }
 
-    if s3_io.exists(s3_io.video_key(sid), cfg=settings):
-        return {"stage": "uploaded", "error": None, "trace": []}
+        if s3_io.exists(s3_io.video_key(sid), cfg=settings):
+            return {"stage": "uploaded", "error": None, "trace": []}
+    except (ValueError, ClientError, BotoCoreError) as exc:
+        logger.warning("Could not query S3 status for sid=%s: %s", sid, exc)
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
     raise HTTPException(status_code=404, detail=f"Session '{sid}' not found.")
 
@@ -124,7 +136,11 @@ def get_status(sid: str) -> dict[str, Any]:
 @app.get("/recipe/{sid}")
 def get_recipe(sid: str) -> dict[str, Any]:
     _validate_sid(sid)
-    recipe = s3_io.get_json(s3_io.recipe_key(sid), cfg=settings)
+    try:
+        recipe = s3_io.get_json(s3_io.recipe_key(sid), cfg=settings)
+    except (ValueError, ClientError, BotoCoreError) as exc:
+        logger.warning("Could not fetch recipe for sid=%s: %s", sid, exc)
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     if not isinstance(recipe, dict):
         raise HTTPException(status_code=404, detail=f"Recipe for '{sid}' is not ready.")
     return recipe

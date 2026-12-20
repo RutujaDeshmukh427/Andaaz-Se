@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchBackend } from "@/lib/env";
+import { isValidSid } from "@/lib/s3";
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,6 +11,9 @@ export async function POST(request: NextRequest) {
     const sid = body.sid ?? request.nextUrl.searchParams.get("sid");
     if (!sid) {
       return NextResponse.json({ error: "Missing session ID (sid)." }, { status: 400 });
+    }
+    if (!isValidSid(sid)) {
+      return NextResponse.json({ error: "Invalid session ID format." }, { status: 400 });
     }
     const force = body.force || request.nextUrl.searchParams.get("force") === "1";
     const query = force ? "?force=1" : "";

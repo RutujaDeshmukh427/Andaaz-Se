@@ -2,7 +2,10 @@
 
 from functools import lru_cache
 import json
+import os
 from pathlib import Path
+import re
+import tempfile
 from typing import Any, Optional
 
 import boto3
@@ -11,12 +14,21 @@ from botocore.exceptions import ClientError
 
 from backend.config import Settings, settings
 
+_SAFE_SID_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
+
 _BOTO_CONFIG = Config(
     retries={"max_attempts": 5, "mode": "adaptive"},
     connect_timeout=5,
     read_timeout=30,
     max_pool_connections=50,
 )
+
+
+def validate_sid(sid: str) -> str:
+    """Validate that a session ID contains only safe characters."""
+    if not _SAFE_SID_RE.match(sid):
+        raise ValueError(f"Invalid session ID format: {sid!r}")
+    return sid
 
 
 @lru_cache(maxsize=4)
@@ -30,23 +42,26 @@ def _client(cfg: Settings = settings):
 
 
 def video_key(sid: str) -> str:
-    return f"videos/{sid}/raw.mp4"
+    return f"videos/{validate_sid(sid)}/raw.mp4"
 
 
 def raw_transcript_key(sid: str) -> str:
-    return f"transcripts/{sid}/raw.json"
+    return f"transcripts/{validate_sid(sid)}/raw.json"
 
 
 def segments_key(sid: str) -> str:
-    return f"transcripts/{sid}/segments.json"
+    return f"transcripts/{validate_sid(sid)}/segments.json"
 
 
 def frame_key(sid: str, mm_ss: str) -> str:
-    return f"frames/{sid}/{mm_ss}.jpg"
+    safe_name = Path(mm_ss).name
+    if safe_name != mm_ss or ".." in mm_ss or not mm_ss:
+        raise ValueError(f"Invalid frame filename: {mm_ss!r}")
+    return f"frames/{validate_sid(sid)}/{safe_name}.jpg"
 
 
 def recipe_key(sid: str) -> str:
-    return f"recipes/{sid}/recipe.json"
+    return f"recipes/{validate_sid(sid)}/recipe.json"
 
 
 def exists(key: str, cfg: Settings = settings) -> bool:
@@ -109,11 +124,21 @@ def upload_file(
 
 
 def download_file(key: str, local_path: str | Path, cfg: Settings = settings) -> Path:
-    """Download an S3 object to local_path, creating parent directories if needed."""
+    """Atomically download an S3 object to local_path, creating parent directories if needed."""
     bucket = cfg.require_bucket()
     target = Path(local_path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    _client(cfg).download_file(bucket, key, str(target))
+    fd, tmp_name = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".tmp")
+    os.close(fd)
+    try:
+        _client(cfg).download_file(bucket, key, tmp_name)
+        os.replace(tmp_name, target)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
     return target
 
 
